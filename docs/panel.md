@@ -77,3 +77,15 @@ mechanical work, top model only for hard or irreversible-adjacent
 analysis). The decision and its reason are recorded on the task
 ("auto → Claude · Sonnet (writing task, 5h quota ample)") so routing
 is auditable, not magic. Owner-specified workers are never rerouted.
+
+## Service cards
+
+Beyond workers, the panel carries service connection cards (GitHub,
+Cloudflare) with the same pattern: data-driven state written by the
+conductor after verifying the CLI login, unconnected shows a Connect
+button that dispatches the conductor, never a fake "connected".
+CLI OAuth logins whose callback is localhost can be completed from
+the conductor's browser: the owner signs in and approves there, the
+conductor captures the callback URL from the address bar and delivers
+it to the waiting CLI process on the VM. Authorize only the owner's
+personal account, never a company account, into the fleet.
