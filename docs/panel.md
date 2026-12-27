@@ -14,6 +14,25 @@ Three switchable views, preference persisted:
 Cards are minimal: name, status, one activity line. Tapping a card opens
 the worker detail page.
 
+## Avatars
+
+Each worker has an original geometric mascot avatar (no vendor logos),
+rendered with lightweight SVG + CSS 3D transforms — gradients, soft
+ground shadow, squash-and-stretch — not a heavy 3D engine, so phones
+stay smooth. Avatars animate by real status: idle breathes and blinks;
+working has a per-character motion (visor scan, conducting bounce, head
+tilt, orbit speedup); queued looks around; failed droops; unconnected
+is grayscale and asleep. Small sizes use simplified motion;
+`prefers-reduced-motion` is respected. Avatar hues are identity accents;
+the UI primary color stays unified.
+
+## Reading protection
+
+Dispatching a task and background data refreshes must never reset the
+screen: view mode, open detail page, scroll position, and expanded
+tasks are preserved; new tasks appear in place. A panel that jumps
+while the owner reads it is broken, however fresh its data.
+
 ## Worker detail
 
 - Task list for that worker, newest first.
