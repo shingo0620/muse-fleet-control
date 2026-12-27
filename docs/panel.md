@@ -66,3 +66,14 @@ that worker is mid-task (separate process). Windows differ by plan
 (some are a single long window); display what exists, never fabricate
 a split. A refresh button dispatches the conductor to re-collect and
 backfill; dispatch also refreshes quota opportunistically.
+
+## Auto-routing
+
+Dispatch defaults to **auto**: the owner describes the task, the
+conductor chooses agent and model. Routing weighs task nature first
+(code, writing, quick lookup, needs conductor memory), then quota
+windows (>80% avoid, >95% reroute), then cost (cheap model for
+mechanical work, top model only for hard or irreversible-adjacent
+analysis). The decision and its reason are recorded on the task
+("auto → Claude · Sonnet (writing task, 5h quota ample)") so routing
+is auditable, not magic. Owner-specified workers are never rerouted.
