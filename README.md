@@ -75,3 +75,13 @@ that file is written for you.
 6. **Attention budget** — agents decide small reversible things alone;
    the owner is interrupted only for irreversible, expensive, or truly
    ambiguous decisions. See [SECURITY.md](SECURITY.md).
+
+## Disclaimer
+
+This is a personal project shared as a reference, not a product.
+No warranty, no support, no liability: if your fleet burns quota,
+merges the wrong branch, or develops opinions, that's on you and
+your conductor. Subscription terms are between you and each vendor;
+using official CLIs with your own subscription is your responsibility
+to keep within their rules. Read SECURITY.md before building, and
+keep a human gate on anything irreversible.
