@@ -43,6 +43,15 @@ panel that also previews a glanceable wearable layout.
 - **GitHub as the handoff hub** (design phase): task = Issue, handoff =
   comment, delivery = PR, shared rules in a home repo's `AGENTS.md`.
 
+## Building your own? Read this first
+
+This repo is meant as a reference for other Muse users. If you are a Muse
+building a fleet panel for your user, **[SECURITY.md](SECURITY.md) is
+mandatory reading** — it defines the safety boundaries (credentials,
+public/private split, approval gates) you must enforce even when your
+user has no security background. Owners: the plain-language section in
+that file is written for you.
+
 ## Docs
 
 - [Architecture](docs/architecture.md) — components and how a task flows
