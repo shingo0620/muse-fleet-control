@@ -1,0 +1,64 @@
+# Muse Fleet Control
+
+A lightweight multi-agent control system built around [Muse](https://muse.ai):
+Muse acts as the conductor, dispatching tasks to subscription-backed CLI agents
+(Codex, Claude Code, Antigravity) and its own subagents, with a fleet panel
+for phone/web control.
+
+> Status: working prototype, built and iterated in a single morning session
+> (2026-12-27). This repo documents the design and the decisions behind it.
+> It contains no credentials, no private data, and no runnable secrets —
+> every agent authenticates with its owner's own subscription login.
+
+## Why
+
+Tools like Orca and OpenClaw solve multi-agent orchestration well, but they
+assume a desktop-class machine. This system targets the opposite constraint:
+a small cloud VM (about 600 MB of available RAM) plus a phone. Everything is
+on-demand, nothing heavy stays resident, and the control surface is a web
+panel that also previews a glanceable wearable layout.
+
+## Architecture at a glance
+
+```
+┌─────────────┐   submit task    ┌──────────────────┐
+│ Fleet panel │ ───────────────► │  Muse (conductor) │
+│ phone / web │ ◄─────────────── │  dispatch, verify │
+└─────────────┘   result/tokens  └────────┬─────────┘
+                                          │ headless CLI calls
+                          ┌───────────────┼───────────────┐
+                          ▼               ▼               ▼
+                        Codex           Claude           agy
+                     (ChatGPT sub)    (Claude sub)    (Google AI sub)
+                                          │
+                                     gh CLI (shared)
+```
+
+- **Panel submit wakes the conductor immediately** (server-side agent spawn),
+  with an atomic task claim so the wake-up path and the polling path can
+  never run the same task twice.
+- **Adaptive half-life polling** as a safety net: checks every 2 minutes
+  while active, doubling 2 → 4 → 8 → 16 → 32 → 64 minutes when idle, then
+  fully silent until the next submit or chat interaction wakes it.
+- **GitHub as the handoff hub** (design phase): task = Issue, handoff =
+  comment, delivery = PR, shared rules in a home repo's `AGENTS.md`.
+
+## Docs
+
+- [Architecture](docs/architecture.md) — components and how a task flows
+- [Design decisions](docs/decisions.md) — what was rejected and why
+- [Fleet panel](docs/panel.md) — the control surface
+- [Workspace design](docs/workspace.md) — shared workspace / handoff hub
+- [Guardrails](docs/guardrails.md) — safety rules for autonomous dispatch
+
+## Principles
+
+1. **Subscription quota, not API keys** — each worker is the vendor's
+   official CLI logged into the owner's own subscription.
+2. **On-demand only** — no resident agent processes; workers wake per task.
+3. **Honest status** — the panel never shows fake numbers; unconnected
+   units say so and offer a one-tap "connect" task instead.
+4. **Human merge gate** — agents open PRs; merging, deleting, and settings
+   changes wait for the owner.
+5. **Minimal text** — labels are one word where possible
+   (Codex / muse / Claude / agy).

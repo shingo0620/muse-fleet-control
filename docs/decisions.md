@@ -1,0 +1,50 @@
+# Design decisions
+
+## Rejected: Orca on the VM
+
+Orca (stablyai/orca) is the reference design for worktree-native agent
+fleets, and it does support headless serving. Measured on the target VM
+(4 vCPU, ~600 MB available RAM), it would run only marginally:
+single agent, on-demand, no resident fleet. Verdict: borrow the ideas
+(worktree isolation, approval gates), skip the runtime.
+
+## Rejected: Hermes / OpenClaw as the shell
+
+Both are capable agent shells with swappable backends. But Muse itself
+cannot swap its backend (it is a fixed product), so adopting a shell would
+mean running a second conductor beside Muse rather than extending it.
+The chosen design keeps Muse as the only conductor and treats other
+agents as workers.
+
+## Chosen: official CLIs, direct-run
+
+Codex, Claude Code, and Antigravity all ship official CLIs with headless
+modes that draw on the owner's subscription. Direct invocation is the
+lightest possible integration: no daemon, no protocol, version-pinned
+installs in a workspace directory.
+
+## Chosen: wake-on-submit + half-life polling
+
+Fixed-interval polling either wastes scheduled-agent budget or adds
+latency. Instead:
+
+- Panel submit spawns the conductor immediately.
+- A backup scan decays by half-life (2 → 64 minutes) and then goes silent.
+- Any activity resets the decay.
+
+## Chosen: GitHub as the handoff hub (design phase)
+
+Rather than building a task ledger, use GitHub primitives: Issue = task,
+labels = assignee + state, comments = handoffs, PR = delivery, and a
+private home repo holding `AGENTS.md` as the single source of shared
+rules (with `CLAUDE.md` bridging via `@AGENTS.md`).
+
+## Panel design rules learned by iteration
+
+- One primary color across the whole panel; amber reserved for warnings.
+- Cards show name + status + one line; detail lives on the detail page.
+- Unconnected units show only status and a "connect" button that
+  dispatches the conductor to perform the connection.
+- Worker labels are single words: Codex, muse, Claude, agy.
+- Three fleet views (single-card swipe / list / table), user-selectable,
+  preference persisted server-side.
