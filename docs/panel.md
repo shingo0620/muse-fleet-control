@@ -41,13 +41,13 @@ and context state, and a completion notice.
 - Overview header: "active N · running N · waiting N". Worker cards
   carry their active-thread count; a dot marks threads with unread
   results.
-- Soft thread cap: more than 5 active (unarchived) threads shows one
-  amber line under the header suggesting archiving a few — a reminder,
-  never a block on dispatching or opening new threads. Three or more
-  waiting threads makes the line call out the waiting count instead.
-  Dismissing it hides it for the rest of the day; it returns the next
-  day if still over, and disappears on its own once back under the cap.
-  Thresholds are named constants, tuned by use.
+- Soft thread cap: no standing warning. Only when active (unarchived)
+  threads already exceed the cap (5) and the owner is about to open
+  another new thread does a confirmation appear — "N threads already
+  active, open another?" — with "open anyway" / "not now". Confirming
+  proceeds as normal (never a hard block); cancelling returns to the
+  dispatch box with the typed text intact. Continuing an existing
+  thread never triggers it. The cap is a named constant, tuned by use.
 - One thread list, most-recently-used first, waiting threads dotted
   (sorting does not change while you look at it). Archived threads
   collapse at the bottom. Worker detail is the same list filtered.
