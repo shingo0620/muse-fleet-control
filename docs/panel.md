@@ -5,14 +5,10 @@ phone-first with a wearable glance preview.
 
 ## Fleet status
 
-Three switchable views, preference persisted:
-
-1. **Single card** — one worker at a time, swipe or tap dots to switch.
-2. **Card list** — all workers stacked.
-3. **Table** — worker / status / last activity.
-
-Cards are minimal: name, status, one activity line. Tapping a card opens
-the worker detail page.
+One fleet view: a card list. (An earlier three-view switcher — single
+card / list / table — was removed: choice the owner never changes is
+clutter. The wearable keeps single-worker swipe, where screen size
+forces it.)
 
 ## Avatars
 
@@ -49,10 +45,11 @@ status row behaves the same way.
 
 ## Wearable preview
 
-A square glance layout (2-inch class display): worker statuses in a 2×2
-grid, queue count, latest task; tap flips to recent tasks. This is the
-stage-2 target form factor (Muse Charm / ESP32 gadget), previewed in-app
-before hardware exists locally.
+A square glance layout (2-inch class display): one worker at a time,
+swipe left/right (or prev/next, dots) between workers, showing avatar,
+status, quota windows, and latest task. This is the stage-2 target
+form factor (Muse Charm / ESP32 gadget), previewed in-app before
+hardware exists locally.
 
 ## Quota windows
 
