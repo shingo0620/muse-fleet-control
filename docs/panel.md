@@ -53,3 +53,19 @@ A square glance layout (2-inch class display): worker statuses in a 2×2
 grid, queue count, latest task; tap flips to recent tasks. This is the
 stage-2 target form factor (Muse Charm / ESP32 gadget), previewed in-app
 before hardware exists locally.
+
+## Quota windows
+
+Subscription users care about windows, not token counts: 5-hour usage,
+weekly usage, reset time. Each card shows the worker's real windows as
+compact bars (label, used %, thin bar, amber >80%, red >95%, relative
+reset time); the detail page adds plan and last-checked time; the
+wearable shows each worker's tightest window.
+
+Quota comes from account-level local commands, never from asking a
+model: Claude Code `/usage`, Antigravity `/quota`, Codex app-server
+`account/rateLimits/read` — all zero model cost, and all work while
+that worker is mid-task (separate process). Windows differ by plan
+(some are a single long window); display what exists, never fabricate
+a split. A refresh button dispatches the conductor to re-collect and
+backfill; dispatch also refreshes quota opportunistically.
