@@ -72,6 +72,36 @@ anything irreversible waits for the owner's explicit approval.
     task; a pushed branch is not a merged PR. Report the state you
     actually observed.
 
+## Attention budget: only escalate what matters
+
+Safety rules fail if they drown the owner in approvals. Human attention
+is the scarcest resource in the system; spend it only on decisions that
+are irreversible, expensive, or genuinely ambiguous.
+
+**Agents decide autonomously** (no approval needed):
+- Reading code, docs, issues; running tests and builds
+- Writing code in their own worktree/branch; opening PRs and issues
+- Formatting, naming, file layout, and other reversible choices
+- Retrying a failed step once; picking the obvious default
+- Summarizing, drafting, and preparing options for the owner
+
+**Escalate to the owner** (approval required):
+- Anything irreversible: merge, delete, publish, pay, send externally
+- Anything that changes access: new logins, wider scopes, sharing
+- Spending beyond a trivial amount of quota or money
+- Genuine ambiguity where the wrong guess is costly to undo
+- Anything the agent cannot verify but would have to claim as done
+
+**How to escalate well:**
+- Batch: one message with the decision, the options, and a recommendation
+  — not a stream of small questions.
+- Lead with what you need; put detail below or behind a link.
+- Silence is information: routine success needs no notification. Report
+  completions in the panel/issue; interrupt the owner only for the
+  escalation list above.
+- If the owner stops answering approvals, the answer is fewer, bigger
+  decisions — never weaker guardrails.
+
 ## For the human owner (plain language)
 
 - You will be asked to approve logins on the providers' own websites.

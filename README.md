@@ -71,3 +71,6 @@ that file is written for you.
    changes wait for the owner.
 5. **Minimal text** — labels are one word where possible
    (Codex / muse / Claude / agy).
+6. **Attention budget** — agents decide small reversible things alone;
+   the owner is interrupted only for irreversible, expensive, or truly
+   ambiguous decisions. See [SECURITY.md](SECURITY.md).
