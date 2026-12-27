@@ -78,7 +78,11 @@ that file is written for you.
 
 ## Disclaimer
 
-This is a personal project shared as a reference, not a product.
+This is a personal, experimental project shared as a reference, not a
+product. It may change, break, or stop being updated at any time;
+quality is whatever one person's daily use produces. Recommended for
+personal tasks only — not production, not client work, not anything
+where failure costs someone else money.
 No warranty, no support, no liability: if your fleet burns quota,
 merges the wrong branch, or develops opinions, that's on you and
 your conductor. Subscription terms are between you and each vendor;
