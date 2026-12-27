@@ -29,11 +29,46 @@ screen: view mode, open detail page, scroll position, and expanded
 tasks are preserved; new tasks appear in place. A panel that jumps
 while the owner reads it is broken, however fresh its data.
 
-## Worker detail
+## Threads: a remote window onto CLI sessions
 
-- Task list for that worker, newest first.
-- Each task expands to full input, output, status, tokens, timestamps.
-- A dispatch box pinned at the bottom submits directly to that worker.
+Work is organized as threads, not one-shot tasks. The panel mirrors the
+original CLI tools' session experience — open a session, converse,
+interrupt, resume it later — because the owner already knows that model.
+The panel's added value is only information and reminders the terminal
+cannot give: how many threads are active, who is waiting on you, quota
+and context state, and a completion notice.
+
+- Overview header: "active N · running N · waiting N". Worker cards
+  carry their active-thread count; a dot marks threads with unread
+  results.
+- One thread list, most-recently-used first, waiting threads dotted
+  (sorting does not change while you look at it). Archived threads
+  collapse at the bottom. Worker detail is the same list filtered.
+- Dispatch defaults to a new thread; the same list doubles as the
+  resume picker (like `/resume`). Picking a thread locks its worker —
+  auto-routing only applies to a thread's first turn.
+- Thread page is a conversation: your turns and the worker's replies,
+  long output folded. The input box always continues that thread;
+  while a turn runs, an empty input turns the send button into Stop
+  (SIGINT, like Ctrl+C), and typing queues the next turn. Queued
+  messages can be taken back and edited.
+- Each thread stores the worker CLI's real session id (captured on the
+  first turn: Codex `thread.started`, Claude `--session-id`, agy
+  `conversation_id`) and follow-ups resume by explicit id, sending only
+  the owner's words. Never `--last`/`--continue` — parallel dispatch
+  would cross sessions. Same-thread turns queue strictly; different
+  threads run in parallel.
+- Context compaction is the CLI's job; the panel only shows context
+  usage where the CLI reports it honestly (>80% gets a hint line, never
+  a block, never an estimate dressed as a measurement).
+- If a session is gone, the panel says so and offers "start new with
+  the record": recent turns plus issue/PR links prefilled into a new
+  thread's first message, editable before sending. That is also the
+  only path for switching workers mid-topic.
+- A menu item copies the resume command so the owner can take over the
+  same session in a terminal on the fleet machine.
+- Completion/failure notices go through the conductor's chat, at most
+  one per turn, and not while the owner is looking at that thread.
 
 ## Connection state
 
