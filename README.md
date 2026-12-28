@@ -60,6 +60,7 @@ that file is written for you.
 - [Workspace design](docs/workspace.md) — shared workspace / handoff hub
 - [Home repo design](docs/home-repo.md) — merging the fleet into an existing home repo
 - [Guardrails](docs/guardrails.md) — safety rules for autonomous dispatch
+- [Heavy process](docs/heavy-process.md) — design discussion + dual review for complex, important tasks
 
 ## Principles
 
