@@ -61,6 +61,23 @@ and context state, and a completion notice.
 - Dispatch defaults to a new thread; the same list doubles as the
   resume picker (like `/resume`). Picking a thread locks its worker —
   auto-routing only applies to a thread's first turn.
+- Continuation hint: when the draft looks like a follow-up to an old
+  thread, one tappable line appears above the dispatch box —
+  "↳ Continue '<title>'? Codex · 3m ago". Matching is local and
+  free (no model call): strong signals first (same issue/PR number,
+  URL, branch, or filename appearing in a thread), then reference
+  words ("continue", "just now", "that one too") pointing at the
+  most recent thread. Scope is unarchived plus archived within
+  30 days; only the best match shows. Tapping opens that thread with
+  the draft carried over — sending there continues it, going back or
+  ignoring the hint and sending starts new. It never auto-continues
+  (a wrong merge pollutes a session irreversibly; a missed hint only
+  opens one extra thread), never blocks, and stays away once the
+  user has explicitly chosen new/continue or dismissed it for that
+  draft. Hint shown/opened/outcome is logged so noisy rules can be
+  deleted after a couple of weeks. The conductor only stops to ask
+  when a new task is unexecutable without prior context (marked
+  waiting, candidate attached); merely similar means proceed as new.
 - Thread page is a conversation: your turns and the worker's replies,
   long output folded. The input box always continues that thread;
   while a turn runs, an empty input turns the send button into Stop
