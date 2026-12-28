@@ -89,6 +89,16 @@ and context state, and a completion notice.
   the owner's words. Never `--last`/`--continue` — parallel dispatch
   would cross sessions. Same-thread turns queue strictly; different
   threads run in parallel.
+- Ended turns are history: the dispatch bridge refuses to move a
+  done/failed/interrupted/cancelled turn back to queued/running, and
+  refuses to overwrite a thread's recorded session id. A second
+  dispatcher (wake path plus a manual one) once re-ran a finished
+  first turn and overwrote its session id; atomic claim alone does not
+  stop that, because requeueing made the turn claimable again. Manual
+  requeue stays an explicit owner action, separate from the bridge.
+  Stop is verified end to end: request stop → conductor wakes →
+  SIGINT → turn settles as interrupted → follow-up resumes the same
+  session and remembers.
 - Context compaction is the CLI's job; the panel only shows context
   usage where the CLI reports it honestly (>80% gets a hint line, never
   a block, never an estimate dressed as a measurement).
