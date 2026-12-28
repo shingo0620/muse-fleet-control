@@ -41,13 +41,20 @@ and context state, and a completion notice.
 - Overview header: "active N · running N · waiting N". Worker cards
   carry their active-thread count; a dot marks threads with unread
   results.
-- Soft thread cap: no standing warning. Only when active (unarchived)
-  threads already exceed the cap (5) and the owner is about to open
-  another new thread does a confirmation appear — "N threads already
-  active, open another?" — with "open anyway" / "not now". Confirming
-  proceeds as normal (never a hard block); cancelling returns to the
-  dispatch box with the typed text intact. Continuing an existing
-  thread never triggers it. The cap is a named constant, tuned by use.
+- Soft thread cap: no standing warning. The cap counts only threads
+  that are unarchived *and* had a turn in the last 3 days — a thread
+  parked for two weeks does not occupy attention (the overview header
+  still shows the unarchived total). Only when that recent count
+  already exceeds the cap (5) and the owner is about to open another
+  new thread does a confirmation appear, with "open anyway" / "see
+  list" / "not now". Confirming proceeds as normal (never a hard
+  block) and is remembered in the panel database, so crossing the cap
+  warns once, not on every new thread; it re-arms only after the
+  recent count falls back to the cap or below. "Not now" records
+  nothing. "See list" scrolls to the thread list with the draft
+  intact, to continue or archive an old thread instead. Continuing
+  an existing thread never triggers it. The cap is a named constant,
+  tuned by use.
 - One thread list, most-recently-used first, waiting threads dotted
   (sorting does not change while you look at it). Archived threads
   collapse at the bottom. Worker detail is the same list filtered.
