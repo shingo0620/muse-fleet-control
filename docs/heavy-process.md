@@ -98,6 +98,16 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
    both the pass and any approval; if the base moved, tests re-run. Tests
    are run by the conductor or
    CI, never taken from an agent's self-report.
+   Review findings must be commented back on the original issue (or the
+   original PR, if the task has one) so the author can see them and knows
+   what to change; reporting only to the conductor or owner is not a
+   finished review. Each comment must be actionable: location
+   (`file:line@SHA`), the problem, the suggested fix, and a severity —
+   must-fix / should-fix / for-reference. Don't nitpick: a reasonable
+   design passes. Judge against the requirement and the agreed design,
+   never invent new requirements; harsh edge cases are not demanded
+   unless they actually occur in real use or carry high cost — otherwise
+   mark them for-reference or leave them out.
    Stuck (same blocking item fails twice, or 2 fix rounds used): design
    wrong → back to design (once per task); implementation short → change
    foreman or shrink scope (once); unclear requirement → escalate to owner.
