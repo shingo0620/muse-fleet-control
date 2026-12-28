@@ -35,7 +35,7 @@ latency. Instead:
 ## Chosen: GitHub as the handoff hub (design phase)
 
 Rather than building a task ledger, use GitHub primitives: Issue = task,
-labels = assignee + state, comments = handoffs, PR = delivery, and a
+labels = assignee + state, comments = handoffs, work branch + issue review = delivery (no PR — see heavy-process.md), and a
 private home repo holding `AGENTS.md` as the single source of shared
 rules (with `CLAUDE.md` bridging via `@AGENTS.md`).
 

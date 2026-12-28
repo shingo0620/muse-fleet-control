@@ -20,7 +20,7 @@ discussion transcript.
 
 Risk signals (any): auth/permissions/secrets/payments/personal data;
 DB migration or mutating existing data; changing a public API, data format,
-or cross-repo interface; not revertible by reverting one PR.
+or cross-repo interface; not revertible by reverting one merge.
 
 Uncertainty signals (any): two or more viable approaches where choosing
 wrong means redoing; new service/table/major dependency; spanning 2+ repos
@@ -77,20 +77,34 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
    trade-off. Every objection gets one line in the issue:
    `[blocking|suggestion] author: claim | failure scenario | adopted/dismissed/watch | ruled by + why`
 4. **Implementation** — foreman decides how, works in a worktree on a work
-   branch, opens a PR referencing the issue.
+   branch. Review carrier is a design choice (see "Review carrier" below):
+   this project uses **issue + branch, no PR**. The foreman commits on the
+   work branch; the conductor pushes it (never the default branch; ask the
+   owner first if pushing triggers a deploy). Discussion and dissent live in
+   issue comments — revisions are new comments, never edits over old ones;
+   first-round blind reviews are collected by the conductor and posted
+   together. Commit references: `Refs #n` in the same repo,
+   `Refs owner/home-repo#n` across repos (a bare `#n` points at the wrong
+   issue elsewhere); client repos get no reference — the home issue links
+   out to the branch/compare instead.
 5. **Review, max 2 fix rounds** — same pair, fresh sessions, split duties:
-   reviewer A checks the PR diff against the design point by point;
+   reviewer A checks the branch diff against the design point by point;
    reviewer B reads only the requirement and the diff first, design after
    (so a design all three got wrong can still be caught). Re-review covers
    the original blocking items and new problems from fixes; other findings
    become separate issues, except security/data-loss which can always block.
-   Review verdicts bind to a commit SHA. Tests are run by the conductor or
+   Review comments go back to the issue, each citing `file:line@SHA`, and
+   the verdict states "pass <SHA>". A new commit (head SHA change) voids
+   both the pass and any approval; if the base moved, tests re-run. Tests
+   are run by the conductor or
    CI, never taken from an agent's self-report.
    Stuck (same blocking item fails twice, or 2 fix rounds used): design
    wrong → back to design (once per task); implementation short → change
    foreman or shrink scope (once); unclear requirement → escalate to owner.
-6. **Acceptance and ruling sheet** — conductor verifies PR-vs-design,
-   tests, no blocking items, marks "ready to merge", and attaches a
+6. **Acceptance and ruling sheet** — conductor verifies branch-vs-design,
+   tests, no blocking items, marks "ready to merge", attaches a compare
+   link for the ruling (panel shows progress and the ruling; conclusions
+   are written back to the issue), and attaches a
    one-page ruling sheet (one or two phone screens; details by link. If it
    doesn't fit, the task was too big — split the task, don't delete risks).
    The human's final call is "is this what I wanted, and do I accept the
@@ -111,6 +125,20 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
    agreed" adjectives; tokens only when abnormal.
 
 One thread, one issue for the whole process.
+
+## Review carrier: issue + branch (PR optional)
+
+Two workable carriers: a PR, or issue comments + a pushed work branch.
+This project chose **issue + branch, no PR**. Reason, from the two-ends
+attention principle: the human rules on outcome and risk, not line by
+line, so the PR's per-line comment UI serves the middle ground nobody
+human is watching. The merge gate is carried by SHA checks instead —
+review verdicts bind to a SHA, a head change voids approval, and the
+conductor verifies the SHA before merging. The cost: per-line threads,
+resolved-state, and CI-in-one-place must be maintained by the conductor
+in the issue; skip a step and an unreviewed version could merge — the
+SHA binding is the guard. If your owner does read diffs, a PR is the
+better carrier; keep the same SHA rules either way.
 
 ## Apply boundary
 

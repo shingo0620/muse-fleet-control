@@ -38,7 +38,7 @@ so parallel agents physically cannot overwrite each other's files.
 | Assignee | label `agent:codex` / `agent:claude` / `agent:agy` / `agent:muse` |
 | State | label `queued` / `running` / `done` / `failed` / `blocked` |
 | Handoff | Issue comment in a fixed format, posted on delivery/decision/archive — not every turn |
-| Code delivery | PR (`Refs #n`, never `Closes`), owner reviews and merges |
+| Code delivery | Work branch + issue review, no PR (`Refs #n` same repo, `Refs owner/home-repo#n` cross-repo, never `Closes`); owner rules on the ruling sheet, conductor merges the approved SHA |
 | Non-code delivery | Conclusion comment; issue closes when the thread is archived, reopens on follow-up |
 
 Handoff comment format:
@@ -46,7 +46,7 @@ Handoff comment format:
 ```
 ## [<agent>] handoff
 - Did:
-- Result: PR link / conclusion
+- Result: branch + SHA / conclusion
 - Open / risks:
 - Suggested next:
 - Tokens:

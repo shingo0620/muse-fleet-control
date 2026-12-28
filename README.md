@@ -41,7 +41,7 @@ panel that also previews a glanceable wearable layout.
   while active, doubling 2 → 4 → 8 → 16 → 32 → 64 minutes when idle, then
   fully silent until the next submit or chat interaction wakes it.
 - **GitHub as the handoff hub** (design phase): task = Issue, handoff =
-  comment, delivery = PR, shared rules in a home repo's `AGENTS.md`.
+  comment, delivery = work branch + issue review (no PR; see docs/heavy-process.md), shared rules in a home repo's `AGENTS.md`.
 
 ## Building your own? Read this first
 
