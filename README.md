@@ -76,6 +76,18 @@ that file is written for you.
 6. **Attention budget** — agents decide small reversible things alone;
    the owner is interrupted only for irreversible, expensive, or truly
    ambiguous decisions. See [SECURITY.md](SECURITY.md).
+7. **Attention at the two ends** — in our experience, once agents own
+   design and execution, the work quickly outruns what a human can follow.
+   So human attention belongs at the two ends: confirming the requirements
+   at the start, and judging the outcome and its risks at the end. Agents
+   own the middle: they don't interrupt by default, but everything stays
+   open to inspection. They must stop and ask before anything irreversible,
+   when requirements are ambiguous, or when the work drifts from what was
+   agreed — and disclose at the end every trade-off they made on the
+   human's behalf. Not interrupting is not hiding; failing to interrupt
+   when required is a process failure. See
+   [docs/heavy-process.md](docs/heavy-process.md) for how the two ends are
+   made concrete (requirement card, one-page ruling sheet).
 
 ## Disclaimer
 

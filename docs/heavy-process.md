@@ -5,6 +5,17 @@ reserved for tasks where both **risk** and **uncertainty** are present.
 Design discussion handles uncertainty; review handles risk. Judging them
 separately keeps everything from going through the full ceremony.
 
+This process concentrates human attention at the two ends — a requirement
+card at the start, a one-page ruling sheet at the end (principle in the
+README). The middle (design debate, line-by-line review) is agents' work:
+not pushed to the human, but kept in the issue, open to inspection at any
+time. Interrupt the human only for: irreversible or outward-facing actions,
+requirements with two reasonable readings, drift (acceptance criteria
+unreachable, forbidden areas touched, a key premise overturned), abnormal
+cost (process limits hit, quota insufficient), or security findings.
+Interrupt with one question, options, and a recommendation — never with the
+discussion transcript.
+
 ## Triage (conductor decides at claim time, states the matched signals)
 
 Risk signals (any): auth/permissions/secrets/payments/personal data;
@@ -40,6 +51,18 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
 
 ## Steps
 
+0. **Requirement card** — the human says one sentence; an agent drafts the
+   card; the human only fixes what's wrong. Design starts only after the
+   card is confirmed: this is the cheapest error-catching point in the
+   process. The human personally supplies the goal and why, and what is
+   unacceptable / must not be touched (may answer "nothing"). The agent
+   drafts 3–5 observable acceptance criteria, scope and non-goals, and its
+   assumptions for confirmation; technical constraints and risk signals it
+   looks up in the repo instead of asking. At most 3 questions, asked at
+   once, each with a default answer. The goal keeps the human's original
+   words next to the rewrite. Once confirmed, only the human may change
+   goal, scope, or criteria — agents may not loosen them to pass. Only the
+   heavy process needs a card; light tasks just run.
 1. **Design** — foreman posts a one-page design to the issue.
 2. **Discussion, max 2 rounds** — discussants reply independently (blind to
    each other); after revision only blocking-objectors re-confirm.
@@ -66,9 +89,26 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
    Stuck (same blocking item fails twice, or 2 fix rounds used): design
    wrong → back to design (once per task); implementation short → change
    foreman or shrink scope (once); unclear requirement → escalate to owner.
-6. **Acceptance** — conductor verifies PR-vs-design, tests, no blocking
-   items, marks "ready to merge" with a one-glance summary (design deltas,
-   standing dissent, how to revert).
+6. **Acceptance and ruling sheet** — conductor verifies PR-vs-design,
+   tests, no blocking items, marks "ready to merge", and attaches a
+   one-page ruling sheet (one or two phone screens; details by link. If it
+   doesn't fit, the task was too big — split the task, don't delete risks).
+   The human's final call is "is this what I wanted, and do I accept the
+   remaining risk"; matching the reviewed SHA is the machine's job. Fields:
+   - **Your call**: what to approve, options, recommendation, SHA (conductor)
+   - **Acceptance criteria**: each pass / fail / unverified, with evidence;
+     no evidence means unverified (conductor or CI, actually run)
+   - **Deltas from the requirement**: extra work, missing work, decisions
+     made on your behalf (foreman writes, reviewer checks)
+   - **Standing dissent**: unadopted claims and why they were dismissed,
+     quoted from their authors
+   - **Risk and revert**: most likely failure, impact, how to back out,
+     what cannot be undone (written by a reviewer — the foreman never
+     grades their own risk; "none" is not allowed, state what was checked
+     and not found; the conductor may shorten, never downgrade severity)
+   - **Worth your own eyes**: at most 3 spots (reviewer)
+   Leave out: discussion process, file lists, line counts, "all three
+   agreed" adjectives; tokens only when abnormal.
 
 One thread, one issue for the whole process.
 
@@ -88,3 +128,8 @@ limits reached or quota insufficient to finish.
 Run 3 real tasks by hand first, no new UI. Record tokens, whether discussion
 changed the design, and how many real problems review caught. If discussion
 changes nothing three times, drop it and keep only independent review.
+Also record two checks on the two-ends principle: did the owner have to dig
+through the middle record to rule (yes = the ruling sheet is missing
+something), and did anything surface after approval that would have changed
+the decision (yes = the requirement card under-asked, or the sheet
+under-disclosed).
