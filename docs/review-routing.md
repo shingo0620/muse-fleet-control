@@ -33,7 +33,13 @@ supports the delivery. It is not an independent review and cannot substitute
 for one. An implementer cannot review their own work. An independent reviewer
 must use a model different from every model that contributed to the output,
 including subagents. If the participant list or reviewer model cannot be
-verified, mark the delivery `unreviewed`.
+verified, treat it as having no qualified reviewer (see the review gate).
+
+The reviewer first reads only the spec (requirement and success criteria;
+in the heavy process, also the design) and the output itself, and writes
+down initial findings before reading the implementer's defence of it, so
+the two do not confirm the same blind spot. The conductor hands over review
+material in that order.
 
 ## Risk tiers
 
@@ -60,9 +66,18 @@ Do not present a review-required deliverable to the owner for a decision or
 send it externally until the reviewer passes it. Bind the pass to the exact
 commit SHA or draft revision. Any content change invalidates the pass and
 requires re-review. After a fail, the implementer fixes the findings and the
-reviewer checks the revised version against the original scope. If no
-qualified reviewer is available, or model identity cannot be verified, mark
-the item `unreviewed` and ask the owner; never silently waive the gate.
+reviewer checks the revised version against the original scope. Exception:
+if the fail was about a wrong conceptual direction, or the original reviewer
+missed a critical problem, the original reviewer still re-checks the original
+scope as usual, and an added qualified reviewer in a fresh session does an
+extra review that is not limited to that scope. Both must pass, so that
+continuity does not turn into anchoring.
+
+If no qualified reviewer is available, or model identity cannot be verified,
+reduce risk first: postpone irreversible steps and use a fresh-context agent
+with an explicit checklist as a second pair of eyes. Then still mark the item
+`unreviewed` and ask the owner; never silently waive the gate. That check
+does not count as a qualified review.
 
 ## Disclosure
 

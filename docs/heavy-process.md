@@ -99,6 +99,10 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
    (so a design all three got wrong can still be caught). Re-review covers
    the original blocking items and new problems from fixes; other findings
    become separate issues, except security/data-loss which can always block.
+   For when to add fresh eyes, see the exception in
+   [review routing](review-routing.md): the original pair re-reviews within
+   the scope above and stays heterogeneous; the added reviewer only needs to
+   be qualified by its rules and is not limited to that scope; all must pass.
    Review comments go back to the issue, each citing `file:line@SHA`, and
    the verdict states "pass <SHA>". A new commit (head SHA change) voids
    both the pass and any approval; if the base moved, tests re-run. Tests
