@@ -5,6 +5,12 @@ reserved for tasks where both **risk** and **uncertainty** are present.
 Design discussion handles uncertainty; review handles risk. Judging them
 separately keeps everything from going through the full ceremony.
 
+Everyday review thresholds and the dispatch card are defined in
+[review routing](review-routing.md). A task that requires one independent
+review does not enter this heavy process unless both heavy-process signals
+apply. This process adds design discussion and two reviewers; its stricter
+heterogeneous-agent requirement still applies.
+
 This process concentrates human attention at the two ends — a requirement
 card at the start, a one-page ruling sheet at the end (principle in the
 README). The middle (design debate, line-by-line review) is agents' work:

@@ -61,6 +61,7 @@ that file is written for you.
 - [Home repo design](docs/home-repo.md) — merging the fleet into an existing home repo
 - [Guardrails](docs/guardrails.md) — safety rules for autonomous dispatch
 - [Heavy process](docs/heavy-process.md) — design discussion + dual review for complex, important tasks
+- [Review routing](docs/review-routing.md) — dispatch card, independent review gates, and model disclosure for everyday work
 
 ## Principles
 
