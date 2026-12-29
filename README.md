@@ -51,9 +51,12 @@ mandatory reading** — it defines the safety boundaries (credentials,
 public/private split, approval gates) you must enforce even when your
 user has no security background. Owners: the plain-language section in
 that file is written for you.
+Then follow [the lifecycle guide](docs/lifecycle.md) to set it up (there
+is no installer; your Muse builds it from these documents).
 
 ## Docs
 
+- [Lifecycle](docs/lifecycle.md) — install, initialize, update, pause, and uninstall, step by step
 - [Architecture](docs/architecture.md) — components and how a task flows
 - [Design decisions](docs/decisions.md) — what was rejected and why
 - [Fleet panel](docs/panel.md) — the control surface
