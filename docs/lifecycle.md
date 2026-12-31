@@ -272,14 +272,16 @@ state file. Ask your Muse to build it with these rules:
 
 1. **Wake-on-submit:** submitting in the panel starts a conductor agent
    immediately.
-2. **Backup check:** a scheduled job that looks for queued turns. It runs
-   every 2 minutes after activity, doubles the gap each time it finds nothing
-   (2, 4, 8, 16, 32, 64), then disables itself. A panel submit or a chat
-   message resets it.
-3. **State file** `~/fleet/state/dispatch-state.json`: current interval, idle
-   count, last activity, and `mode`: `active`, `silent` (decayed by itself,
-   may wake again), or `paused` (you stopped it; **nothing may wake it**
-   until you say so). `paused` is a safeguard this guide adds; make sure your
+2. **Backup check:** a script hook that reads the queue every 2 minutes,
+   read-only, and starts an agent only when a turn was missed (still queued
+   after 2 minutes, an unhandled stop request, or an expired lease). An empty
+   check uses no model quota. It repeats a reminder for the same item after
+   10, 20 and 40 minutes, then stays quiet about it. Do not also run a
+   scheduled agent for this, and make sure the wake-on-submit message does not
+   tell the conductor to turn one back on.
+3. **State file** `~/fleet/state/dispatch-state.json`: `mode`, either
+   `active` or `paused` (you stopped it; **nothing may wake it** until you say
+   so). `paused` is a safeguard this guide adds; make sure your
    build honors it in both triggers.
 4. **Claim before running.** Skip any turn already claimed. For a new thread,
    open an issue in the home repo with the worker's `agent:` label; keep its
@@ -369,7 +371,7 @@ Do this for each connected worker. Use a read-only task.
 | Symptom | Recovery |
 |---|---|
 | Card stays "not connected" after login | Run the check command by full path; have the Muse update the panel from the real result |
-| Task stays queued | Check the state file mode and the scheduled job; confirm wake-on-submit is on |
+| Task stays queued | Check the state file mode and that the backup check hook is enabled; confirm wake-on-submit is on |
 | Worker hangs with no output | Stop it; make sure the command ends with `< /dev/null` |
 | Worker says it lacks permission | Expected for risky actions. Review what it wants before allowing anything |
 | Follow-up does not remember | Wrong or missing session ID, or a different working folder |
@@ -457,15 +459,15 @@ it and some of that cannot be undone. If you are unsure, pause.
 ### Pause (recommended default)
 
 1. Tell your Muse: *"Pause the fleet. Set dispatch mode to paused, disable the
-   backup check job, turn off wake-on-submit, and do not re-enable them when
+   backup check hook, turn off wake-on-submit, and do not re-enable them when
    I chat or submit."*
-   **Expected:** the state file says `paused` and the job shows as disabled.
+   **Expected:** the state file says `paused` and the hook shows as disabled.
 2. Let running turns finish, or press Stop on each.
    **Expected:** the panel shows nothing running.
-3. **Verify:** the scheduled job is disabled, no turn shows running, and a new
+3. **Verify:** the backup check hook is disabled, no turn shows running, and a new
    harmless test task stays queued for at least 5 minutes. Then cancel it.
 
-Disabling only the backup job is **not** a pause: wake-on-submit and chat
+Disabling only the backup check is **not** a pause: wake-on-submit and chat
 activity can start dispatch again. Logins stay active while paused; if the
 reason for pausing is a security worry, also log out (step 2 below) and
 revoke access on the providers' websites.
@@ -492,9 +494,9 @@ Ask for an export of anything you want to keep and open it to check that it
 is readable.
 
 **Step 1. Stop dispatch.** Do all of [Pause](#pause-recommended-default).
-Also delete the backup check job once it is disabled. Confirm no worker
+Also delete the backup check hook once it is disabled. Confirm no worker
 process started by the fleet is still running.
-**Expected:** no fleet job is listed and no fleet worker process is running.
+**Expected:** no fleet hook or job is listed and no fleet worker process is running.
 
 **Step 2. Log out.** Use the full paths, **before** deleting the programs.
 
@@ -575,7 +577,7 @@ Your Muse should not open or print files that hold credentials.
 
 **Step 8. Verify the removal.**
 
-- [ ] No fleet job in your scheduled jobs, and nothing runs on chat activity
+- [ ] No fleet hook or scheduled job remains, and nothing runs on chat activity
 - [ ] The panel Space is deleted, or recorded as kept with dispatch off
 - [ ] Logins you chose to remove report logged out
 - [ ] CLI folders you chose to remove are gone

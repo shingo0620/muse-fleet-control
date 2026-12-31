@@ -23,14 +23,20 @@ modes that draw on the owner's subscription. Direct invocation is the
 lightest possible integration: no daemon, no protocol, version-pinned
 installs in a workspace directory.
 
-## Chosen: wake-on-submit + half-life polling
+## Chosen: wake-on-submit + zero-token queue watch
 
 Fixed-interval polling either wastes scheduled-agent budget or adds
 latency. Instead:
 
 - Panel submit spawns the conductor immediately.
-- A backup scan decays by half-life (2 → 64 minutes) and then goes silent.
-- Any activity resets the decay.
+- A script hook checks the queue every 2 minutes and starts an agent only
+  when something was missed.
+
+This replaces an earlier half-life backup scan (2 → 64 minutes, then
+silent). Each of those checks started a full agent just to find an empty
+queue, and once silent it could not notice a missed task. With a script
+doing the check, the interval can stay short and only the reminders for
+the same unhandled item need to back off.
 
 ## Chosen: GitHub as the handoff hub (design phase)
 

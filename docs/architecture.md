@@ -23,10 +23,14 @@
    this, some CLIs hang waiting for input).
 4. On completion the conductor writes back the result summary and token
    usage to the panel; failures report the reason.
-5. A scheduled safety-net check scans the queue with **half-life decay**:
-   2-minute interval while active, doubling on each empty check
-   (2 → 4 → 8 → 16 → 32 → 64), then disabling itself until woken by the
-   next panel submit or chat interaction. Idle cost trends to zero.
+5. A **zero-token queue watch** is the safety net. A script hook reads the
+   queue every 2 minutes, read-only, and wakes the conductor only for work
+   nobody picked up: a claimable queued task, an unhandled stop request, or
+   an expired lease. It waits 2 minutes first, so the normal wake-up path
+   goes first. It never claims tasks; the atomic claim in step 3 is what
+   prevents double runs. An unhandled item is raised again after 10, 20 and
+   40 minutes, then goes quiet. Repeated read failures also wake the
+   conductor, so the watch cannot fail silently.
 
 ## Resource constraints
 

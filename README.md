@@ -35,11 +35,11 @@ panel that also previews a glanceable wearable layout.
 ```
 
 - **Panel submit wakes the conductor immediately** (server-side agent spawn),
-  with an atomic task claim so the wake-up path and the polling path can
+  with an atomic task claim so the wake-up path and the backup check can
   never run the same task twice.
-- **Adaptive half-life polling** as a safety net: checks every 2 minutes
-  while active, doubling 2 → 4 → 8 → 16 → 32 → 64 minutes when idle, then
-  fully silent until the next submit or chat interaction wakes it.
+- **Zero-token queue watch** as a safety net: a small script reads the queue
+  every 2 minutes (read-only) and wakes the conductor only when a task was
+  missed. An empty check never starts an agent.
 - **GitHub as the handoff hub** (design phase): task = Issue, handoff =
   comment, delivery = work branch + issue review (no PR; see docs/heavy-process.md), shared rules in a home repo's `AGENTS.md`.
 
