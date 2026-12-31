@@ -38,6 +38,11 @@ queue, and once silent it could not notice a missed task. With a script
 doing the check, the interval can stay short and only the reminders for
 the same unhandled item need to back off.
 
+The watch also reports finished tasks, but only unattended ones with no
+follow-up after 10 minutes. Waking on every finished task would cost more than
+the polling it replaced, and a grace period alone still fires whenever the
+owner takes longer than that to reply in a chat.
+
 ## Chosen: GitHub as the handoff hub (design phase)
 
 Rather than building a task ledger, use GitHub primitives: Issue = task,

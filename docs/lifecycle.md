@@ -276,7 +276,10 @@ state file. Ask your Muse to build it with these rules:
    read-only, and starts an agent only when a turn was missed (still queued
    after 2 minutes, an unhandled stop request, or an expired lease). An empty
    check uses no model quota. It repeats a reminder for the same item after
-   10, 20 and 40 minutes, then stays quiet about it. Do not also run a
+   10, 20 and 40 minutes, then stays quiet about it. It also wakes the
+   conductor once when an unattended task (request ID starting with a
+   notification ID or `auto-`) ended over 10 minutes ago and nobody took the
+   next step. Tasks sent from a chat do not need the prefix. Do not also run a
    scheduled agent for this, and make sure the wake-on-submit message does not
    tell the conductor to turn one back on.
 3. **State file** `~/fleet/state/dispatch-state.json`: `mode`, either

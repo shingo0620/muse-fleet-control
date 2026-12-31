@@ -32,6 +32,14 @@
    40 minutes, then goes quiet. Repeated read failures also wake the
    conductor, so the watch cannot fail silently.
 
+   It also covers **unattended tasks**: ones dispatched by a patrol or a
+   wake-up, with nobody waiting in a chat. The request ID marks them (a
+   notification ID or an `auto-` prefix). If such a task ends and 10 minutes
+   pass with no follow-up, the watch wakes the conductor once. A later turn in
+   the same thread, a task named `auto-<task id>-…`, or an archived thread
+   counts as a follow-up. Tasks dispatched from a chat, and tasks the owner
+   stopped, never trigger this.
+
 ## Resource constraints
 
 The host VM has roughly 600 MB of available RAM. Consequences:

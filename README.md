@@ -39,7 +39,8 @@ panel that also previews a glanceable wearable layout.
   never run the same task twice.
 - **Zero-token queue watch** as a safety net: a small script reads the queue
   every 2 minutes (read-only) and wakes the conductor only when a task was
-  missed. An empty check never starts an agent.
+  missed, or when an unattended task finished and nobody took the next step.
+  An empty check never starts an agent.
 - **GitHub as the handoff hub** (design phase): task = Issue, handoff =
   comment, delivery = work branch + issue review (no PR; see docs/heavy-process.md), shared rules in a home repo's `AGENTS.md`.
 
