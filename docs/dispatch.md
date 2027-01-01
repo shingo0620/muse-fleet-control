@@ -3,10 +3,11 @@
 How a queued task becomes a running worker, and who decides what on the way.
 
 **A script owns the order and the safety checks. The conductor (Muse) owns the
-judgement.** The script is the only component allowed to start a worker CLI.
-There is no second, manual way to start one.
+judgement.** In this design the script is the only component allowed to start a
+worker CLI, and there is no second, manual way to start one.
 
-This page describes the design. Which parts are already running is in
+This page describes the target design, not what runs today. The claim gate and
+the removal of manual starts are listed separately in
 [implementation status](status.md).
 
 ## Why a script
@@ -37,12 +38,16 @@ only the questions that need judgement.
 panel's actions. The script gives the exact values, then reads the panel to see
 whether they arrived.
 
-If the worker is a Muse subagent there is no program to launch. The script does
-the same claim check, then tells the conductor to run the subagent.
+**Exception: Muse subagents.** When the worker is a Muse subagent, there is no
+program for the launcher to start. The script checks the claim token and only
+then tells the conductor to run the subagent; without a valid claim it never
+gives that instruction. But the conductor starts the subagent itself, so there
+is no last check at the moment of starting, and the script cannot block it. The
+full gate below covers worker CLIs only.
 
 ## The claim gate
 
-**No proof of the claim, no worker.**
+**No proof of the claim, no worker CLI.**
 
 1. The panel gives a random **claim token** to the one dispatcher that wins the
    claim. Losers get nothing. The panel stores only a hash of it, so reading
@@ -66,6 +71,9 @@ task text, and account details are not logged.
 
 ### What the gate cannot stop
 
+- A Muse subagent that the conductor starts late, after losing the claim, or
+  without asking the script. The panel still refuses its result while the task
+  is running under someone else's claim.
 - The conductor and the worker CLIs run as the same system user. An agent that
   deliberately runs a worker CLI by itself can still do so. Its result will not
   be accepted for a running task, and the audit lists tasks that did not go

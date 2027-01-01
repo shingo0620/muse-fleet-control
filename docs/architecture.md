@@ -5,7 +5,7 @@
 | Component | Role |
 |---|---|
 | Muse | Conductor: understands tasks, picks worker and model, judges results, reports |
-| Dispatch script | Owns the order of every dispatch and the safety checks; the only thing that starts a worker CLI ([details](dispatch.md)) |
+| Dispatch script | Owns the order of every dispatch and the safety checks; by design, the only thing that starts a worker CLI ([details](dispatch.md), [what is live](status.md)) |
 | Fleet panel | Web control surface (phone/web), plus a wearable glance preview |
 | Codex CLI | Worker, official binary, ChatGPT subscription login |
 | Claude Code | Worker, official binary, Claude subscription login |

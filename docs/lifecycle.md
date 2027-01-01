@@ -307,7 +307,8 @@ to start a worker. Ask your Muse to build it with these rules:
    that token against the panel immediately before starting, and start nothing
    if it is missing, wrong, expired, or cannot be checked. Build the full
    [claim gate](dispatch.md#the-claim-gate), not just an instruction to the
-   conductor. For a new thread,
+   conductor. Muse subagents cannot be gated this way; check the token before
+   handing the task over. For a new thread,
    open an issue in the home repo with the worker's `agent:` label; keep its
    state label current and post the handoff comment on delivery.
    Code tasks run in their own worktree
