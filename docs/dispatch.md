@@ -6,9 +6,8 @@ How a queued task becomes a running worker, and who decides what on the way.
 judgement.** In this design the script is the only component allowed to start a
 worker CLI, and there is no second, manual way to start one.
 
-This page describes the target design, not what runs today. The claim gate and
-the removal of manual starts are listed separately in
-[implementation status](status.md).
+The author's deployment has worked this way since 2027-01-01. What has been
+seen live and what is only tested is in [implementation status](status.md).
 
 ## Why a script
 

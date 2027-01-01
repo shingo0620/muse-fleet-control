@@ -12,7 +12,7 @@ cannot check these claims from here; treat them as the author's report.
 
 | Status | Meaning |
 |---|---|
-| **Running** | In real use in the author's deployment. "Legacy" means it is being removed |
+| **Running** | In real use in the author's deployment. |
 | **Built, not proven** | Exists there, but no real case on record, or only offline tests |
 | **Written only** | A rule or design. No run on record |
 
@@ -31,9 +31,8 @@ says.
 | Fleet panel: threads, follow-up, records | [panel](panel.md) | **Running** | Daily use since December 2026 | Required |
 | Wake-on-submit | [architecture](architecture.md) | **Running** | Normal way tasks start | Required |
 | Dispatch bridge: claim, run worker, write back | [lifecycle 2.4](lifecycle.md#24-dispatch-bridge) | **Running** | Daily use with all four worker types | Required |
-| Scripted dispatch: script decides the order and starts the worker | [dispatch](dispatch.md) | **Running**, not yet for every task | Five real tasks went through it from start to finish on 2027-01-01; five others that day were claimed without it | Required |
-| Claim gate: no worker CLI without the claim token (Muse subagents are only checked before hand-over) | [dispatch](dispatch.md#the-claim-gate) | **Built, not proven** | Not deployed yet. Controlled tests on 2027-01-01, on a copy of the panel with a fake worker: up to four dispatchers at once, including ones that ignored a lost claim, gave exactly one start; claim errors gave none; with the gate removed, the tests failed | Required |
-| Direct dispatch: conductor starts workers by hand | None; removed from the design | **Running (legacy)** | Still possible until the claim gate is deployed; its instructions are removed in the same step | Do not build |
+| Scripted dispatch: script decides the order and starts the worker | [dispatch](dispatch.md) | **Running** | Five real tasks went through it from start to finish on 2027-01-01. Since the claim gate went live that day, it is the only instructed way to dispatch | Required |
+| Claim gate: no worker CLI without the claim token (Muse subagents are only checked before hand-over) | [dispatch](dispatch.md#the-claim-gate) | **Running** | Live since 2027-01-01. First real task, same day: claimed with a token, one worker started; a second dispatch of that task while it ran was refused. Not seen live yet: the panel refusing an update without the token, and the launcher refusing to start. Both passed tests on a copy of the live panel code with a fake worker, with up to four dispatchers at once | Required |
 | Resume by session ID | [panel](panel.md) | **Running** | Many threads with several turns | Required |
 | Stop (SIGINT) | [panel](panel.md) | **Running** | Used on a real turn, 2026-12-28 | Required |
 | Zero-token queue watch: unattended finished tasks | [architecture](architecture.md) | **Running** | Real wake-ups on 2026-12-31 | Required |
@@ -61,15 +60,10 @@ says.
 - **Pausing.** Because `paused` is not read by either trigger, the author has
   to turn the triggers off to pause. Build the check from the start.
 - **Issues.** Some threads have no issue. Nothing enforces it yet.
-- **Duplicate dispatch is still possible today.** The atomic claim stops two
-  agents from claiming one task, but not an agent that ignores a failed claim.
-  That happened on 2027-01-01: a second conductor started a read-only run of a
-  task already running, noticed, and stopped it. The
-  [claim gate](dispatch.md#the-claim-gate) is the fix; it is built and tested
-  but not deployed.
-- **Two dispatch paths exist today.** The script, and the older way where the
-  conductor claims and starts the worker itself. The older one goes away when
-  the claim gate is deployed.
+- **The claim gate is new.** Before it, a second conductor started a read-only
+  run of a task already running (2027-01-01), noticed, and stopped it. The
+  [claim gate](dispatch.md#the-claim-gate) went live later that day. What it
+  cannot stop is listed [here](dispatch.md#what-the-gate-cannot-stop).
 
 ## Keeping this page true
 
