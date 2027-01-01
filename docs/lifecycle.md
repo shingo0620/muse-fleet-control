@@ -544,6 +544,10 @@ it and some of that cannot be undone. If you are unsure, pause.
 3. **Verify:** the backup check hook is disabled, no turn shows running, and a new
    harmless test task stays queued for at least 5 minutes. Then cancel it.
 
+**Turning both triggers off is what stops the fleet.** Setting the mode to
+`paused` stops nothing by itself unless your build's triggers read it; the
+author's do not ([status](status.md#where-the-authors-deployment-differs-from-these-docs)).
+
 Disabling only the backup check is **not** a pause: wake-on-submit and chat
 activity can start dispatch again. Logins stay active while paused; if the
 reason for pausing is a security worry, also log out (step 2 below) and
@@ -664,7 +668,7 @@ Your Muse should not open or print files that hold credentials.
 
 | Symptom | Recovery |
 |---|---|
-| Dispatch starts again after pausing | One trigger is still on, or mode is not `paused`. Recheck both |
+| Dispatch starts again after pausing | A trigger is still on. Turn both off. Do not rely on the `paused` mode alone; it works only if your triggers read it |
 | Deleted the CLI before logging out | Reinstall (section 1) and log out, or revoke access on the provider's website |
 | Removed something by mistake | Stop. Do not run more commands. Ask your Muse what backup or export exists; repo content that was pushed can be cloned again |
 | Unsure whether a folder belongs to the fleet | Keep it |
