@@ -190,9 +190,11 @@ to the queue, and it then needs a new claim.
 ### Dispatch state files
 
 - **`dispatch-state.json`**, one for the fleet. One required field: `mode`,
-  `active` or `paused`. Only the owner's instruction changes it. Both triggers
-  read it before they wake anyone. If it is missing or cannot be read, treat it
-  as `paused` and tell the owner.
+  `active` or `paused`. Only the owner's instruction changes it. In a new build,
+  both triggers must read it before they wake anyone, and must treat a missing
+  or unreadable file as `paused` and tell the owner. **The author's triggers do
+  not read it yet**, so there `paused` stops nothing
+  ([status](status.md#where-the-authors-deployment-differs-from-these-docs)).
 - **Progress file**, one for each turn, readable only by the fleet's user. It
   holds the current step, the claim token, the worker, the session ID, and the
   process ID of the worker, so the script can continue after a crash. The token
