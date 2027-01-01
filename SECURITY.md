@@ -94,7 +94,10 @@ in [heavy process](docs/heavy-process.md#review-carrier-issue--branch-pr-optiona
 4. The owner approves that SHA. A new commit voids the review and the approval.
 5. The conductor merges exactly that SHA. Agents never merge their own work.
 
-Non-code work is delivered as a comment in the task issue.
+Non-code work is delivered as a handoff comment in the task issue in the
+private home repo. If the result is meant for anyone else (a reply, a public
+comment, an email), the agent delivers a draft there and the owner approves
+before it is sent.
 
 ### Approval matrix
 
@@ -106,10 +109,10 @@ the stricter one applies. If it fits none, ask.
 |---|---|
 | Read, test, build; edit files in the agent's own worktree; write local drafts | Free |
 | Commit on the agent's own work branch | Free |
-| Open, label, comment on, close, or reopen **fleet task issues in the private home repo** | Free |
+| Keep the **fleet's own task issues in the private home repo**: open, label, post handoffs and reviews, close on archive, reopen on follow-up | Free, because only the owner and the fleet can see them. If anyone else can, treat it as the "anywhere else" row below |
 | Push a work branch to a **private** repo | Free, after a secret scan. Owner if the push triggers a deploy, or if that repo's own rules say so |
 | Push anything to a **public** repo, work branches included | Owner (it publishes) |
-| Push to a default branch | Owner. Only exception: the private home repo, if the owner has written that permission into its rules |
+| Push to a default branch | Owner. Only exception: the home repo, while it is private and the owner has written that permission into its rules. Never applies to a public repo |
 | Merge | Owner; the conductor then merges the approved SHA |
 | Delete a branch, worktree with unsaved work, repo, or data | Owner |
 | Force-push or rewrite history | Not part of the workflow. Only if the owner asks for it |

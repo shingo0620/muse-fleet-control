@@ -15,7 +15,8 @@ for phone/web control.
 > Which parts are running, tested, or not built yet is listed in one place:
 > **[docs/status.md](docs/status.md)**.
 >
-> This repo contains no credentials and no private data. Every agent
+> This repo contains no credentials, task contents, or personal data; the
+> status page describes the private fleet in general terms only. Every agent
 > authenticates with its owner's own subscription login.
 
 ## Why
@@ -43,8 +44,9 @@ panel that also previews a glanceable wearable layout.
 ```
 
 - **Panel submit wakes the conductor immediately** (server-side agent spawn),
-  with an atomic task claim so the wake-up path and the backup check can
-  never run the same task twice.
+  with an atomic task claim so that only one of the wake-up path and the
+  backup check gets a given task. The conductor still has to respect a
+  failed claim ([known gap](docs/status.md#where-the-authors-deployment-differs-from-these-docs)).
 - **Zero-token queue watch** as a safety net: a small script reads the queue
   every 2 minutes (read-only) and wakes the conductor only when a task was
   missed, or when an unattended task finished and nobody took the next step.

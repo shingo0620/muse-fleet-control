@@ -27,8 +27,8 @@
    queue every 2 minutes, read-only, and wakes the conductor only for work
    nobody picked up: a claimable queued task, an unhandled stop request, or
    an expired lease. It waits 2 minutes first, so the normal wake-up path
-   goes first. It never claims tasks; the atomic claim in step 3 is what
-   prevents double runs. An unhandled item is raised again after 10, 20 and
+   goes first. It never claims tasks; the atomic claim in step 3 lets
+   only one agent take a task. An unhandled item is raised again after 10, 20 and
    40 minutes, then goes quiet. Repeated read failures also wake the
    conductor, so the watch cannot fail silently.
 
