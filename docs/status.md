@@ -74,7 +74,7 @@ deployment, checked on 2027-01-01:
 | Claude permission check (`--permission-mode auto`) | **Running**, set on every run |
 | agy permission check | **Running**, default settings. It has refused commands in real runs |
 | Separate system user for workers | None |
-| Separate GitHub account or limited token for each worker | None. All workers share the owner's login. On 2027-01-01 it still had the `workflow` scope, which [rule 5](../SECURITY.md#credentials) no longer includes by default; removing it needs the owner in a browser |
+| Separate GitHub account or limited token for each worker | None. All workers share the owner's login. Its scopes are the default ones in [rule 5](../SECURITY.md#credentials): `repo`, `read:org`, `gist`. The extra `workflow` scope was removed on 2027-01-01 |
 | Branch rules on default branches | This repo: **Running** since 2027-01-01. `main` cannot be force-pushed or deleted, and nobody is on the bypass list. GitHub reports both rules as active; no refusal has been tried. Normal pushes are still allowed. Home repo: none |
 
 So almost every row of the matrix that has to do with GitHub is prompt only
