@@ -45,8 +45,9 @@ panel that also previews a glanceable wearable layout.
 
 - **Panel submit wakes the conductor immediately** (server-side agent spawn),
   with an atomic task claim so that only one of the wake-up path and the
-  backup check gets a given task. The conductor still has to respect a
-  failed claim ([known gap](docs/status.md#where-the-authors-deployment-differs-from-these-docs)).
+  backup check gets a given task. By design, a worker cannot be started
+  without proof of that claim ([scripted dispatch](docs/dispatch.md);
+  [what is live today](docs/status.md)).
 - **Zero-token queue watch** as a safety net: a small script reads the queue
   every 2 minutes (read-only) and wakes the conductor only when a task was
   missed, or when an unattended task finished and nobody took the next step.
@@ -72,6 +73,7 @@ is no installer; your Muse builds it from these documents).
 - [Implementation status](docs/status.md) — what is running, tested, or not built, and what a new build needs
 - [Lifecycle](docs/lifecycle.md) — install, initialize, update, pause, and uninstall, step by step
 - [Architecture](docs/architecture.md) — components and how a task flows
+- [Scripted dispatch](docs/dispatch.md) — who owns each dispatch step, the claim gate, and recovery
 - [Design decisions](docs/decisions.md) — what was rejected and why
 - [Fleet panel](docs/panel.md) — the control surface
 - [Workspace design](docs/workspace.md) — shared workspace / handoff hub

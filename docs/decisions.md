@@ -43,6 +43,17 @@ follow-up after 10 minutes. Waking on every finished task would cost more than
 the polling it replaced, and a grace period alone still fires whenever the
 owner takes longer than that to reply in a chat.
 
+## Chosen: a script owns dispatch order, the conductor owns judgement
+
+The conductor first followed a written procedure. Two things went wrong: steps
+were skipped, and an agent that lost a claim started a worker anyway. Now a
+script decides the order and a claim token is needed to start a worker.
+
+Rejected: keeping the manual procedure as a fallback. A fallback that skips the
+gate is a way around the gate. Also rejected: letting the script judge the task
+itself. Choosing a worker, asking the owner, and accepting the result need
+context a script does not have. See [scripted dispatch](dispatch.md).
+
 ## Chosen: GitHub as the handoff hub
 
 Rather than building a task ledger, use GitHub primitives: Issue = task,

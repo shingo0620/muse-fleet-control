@@ -281,8 +281,10 @@ one.
 
 ### 2.4 Dispatch bridge
 
-The bridge connects the panel to the workers. It has two triggers and one
-state file. Ask your Muse to build it with these rules:
+The bridge connects the panel to the workers. It has two triggers, one
+dispatch script, and one state file. Read [scripted dispatch](dispatch.md)
+first: the script owns the order and the safety checks, and it is the only way
+to start a worker. Ask your Muse to build it with these rules:
 
 1. **Wake-on-submit:** submitting in the panel starts a conductor agent
    immediately.
@@ -300,7 +302,12 @@ state file. Ask your Muse to build it with these rules:
    `active` or `paused` (you stopped it; **nothing may wake it** until you say
    so). `paused` is a safeguard this guide adds; make sure your
    build honors it in both triggers.
-4. **Claim before running.** Skip any turn already claimed. For a new thread,
+4. **No claim, no worker.** The panel gives a claim token to the one
+   dispatcher that wins a turn. The program that starts workers must check
+   that token against the panel immediately before starting, and start nothing
+   if it is missing, wrong, expired, or cannot be checked. Build the full
+   [claim gate](dispatch.md#the-claim-gate), not just an instruction to the
+   conductor. For a new thread,
    open an issue in the home repo with the worker's `agent:` label; keep its
    state label current and post the handoff comment on delivery.
    Code tasks run in their own worktree
@@ -316,6 +323,7 @@ state file. Ask your Muse to build it with these rules:
    | Claude | `claude -p "<task>" --session-id <new-uuid> --output-format json` | `claude -p "<message>" --resume <id> --output-format json` |
    | agy | `agy -p "<task>" --output-format json` (save `conversation_id`) | `agy -p "<message>" --conversation <id> --output-format json` |
 
+   The script runs these commands; the conductor never does.
    Add `< /dev/null` to every command so it cannot hang waiting for input.
    Codex code tasks that must edit files also need
    `--sandbox workspace-write`.
@@ -384,6 +392,10 @@ Do this for each connected worker. Use a read-only task.
    fast worker may finish first; if so, try a longer task.
 5. Refresh quota.
    **Expected:** real windows with a recent check time.
+6. Ask your Muse to run the [verification plan](dispatch.md#verification-plan)
+   on a copy of the panel with a fake worker.
+   **Expected:** every case passes, including the one that removes the gate to
+   prove the tests notice. Do this before relying on the fleet.
 
 ### If something goes wrong
 
@@ -394,7 +406,8 @@ Do this for each connected worker. Use a read-only task.
 | Worker hangs with no output | Stop it; make sure the command ends with `< /dev/null` |
 | Worker says it lacks permission | Expected for risky actions. Review what it wants before allowing anything |
 | Follow-up does not remember | Wrong or missing session ID, or a different working folder |
-| Same turn runs twice | The atomic claim or "finished turns stay finished" rule is missing. Pause until fixed |
+| Same turn runs twice | The [claim gate](dispatch.md#the-claim-gate) or "finished turns stay finished" rule is missing or bypassed. Pause until fixed |
+| The dispatch script will not run | Leave the task queued and fix the script. Do not start the worker by hand |
 
 ## 3. Update
 

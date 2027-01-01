@@ -4,7 +4,8 @@
 
 | Component | Role |
 |---|---|
-| Muse | Conductor: receives tasks, picks worker, dispatches, verifies, reports |
+| Muse | Conductor: understands tasks, picks worker and model, judges results, reports |
+| Dispatch script | Owns the order of every dispatch and the safety checks; the only thing that starts a worker CLI ([details](dispatch.md)) |
 | Fleet panel | Web control surface (phone/web), plus a wearable glance preview |
 | Codex CLI | Worker, official binary, ChatGPT subscription login |
 | Claude Code | Worker, official binary, Claude subscription login |
@@ -18,17 +19,19 @@
    detail page where the worker is preselected).
 2. The panel backend saves the queued task and **spawns a conductor agent
    immediately** — no waiting for a polling interval.
-3. The conductor atomically claims the task, marks it running, and invokes
-   the worker CLI headlessly (stdin redirected from `/dev/null`; without
-   this, some CLIs hang waiting for input).
-4. On completion the conductor writes back the result summary and token
-   usage to the panel; failures report the reason.
+3. The conductor runs the [dispatch script](dispatch.md), which has it claim
+   the task atomically, asks it for the judgement calls, checks the worker,
+   and starts the worker CLI headlessly (stdin redirected from `/dev/null`;
+   without this, some CLIs hang waiting for input). Without proof of the
+   claim, nothing starts.
+4. On completion the conductor writes the summary, and the script makes sure
+   the result and token usage reach the panel; failures report the reason.
 5. A **zero-token queue watch** is the safety net. A script hook reads the
    queue every 2 minutes, read-only, and wakes the conductor only for work
    nobody picked up: a claimable queued task, an unhandled stop request, or
    an expired lease. It waits 2 minutes first, so the normal wake-up path
-   goes first. It never claims tasks; the atomic claim in step 3 lets
-   only one agent take a task. An unhandled item is raised again after 10, 20 and
+   goes first. It never claims tasks or starts workers; the conductor it
+   wakes runs the same script. An unhandled item is raised again after 10, 20 and
    40 minutes, then goes quiet. Repeated read failures also wake the
    conductor, so the watch cannot fail silently.
 

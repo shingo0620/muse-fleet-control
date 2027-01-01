@@ -94,7 +94,9 @@ and context state, and a completion notice.
   refuses to overwrite a thread's recorded session id. A second
   dispatcher (wake path plus a manual one) once re-ran a finished
   first turn and overwrote its session id; atomic claim alone does not
-  stop that, because requeueing made the turn claimable again. Manual
+  stop that, because requeueing made the turn claimable again. Nor does it
+  stop an agent that ignores a lost claim, so updates to a running turn
+  also need the [claim token](dispatch.md#the-claim-gate). Manual
   requeue stays an explicit owner action, separate from the bridge.
   Stop is verified end to end: request stop → conductor wakes →
   SIGINT → turn settles as interrupted → follow-up resumes the same
