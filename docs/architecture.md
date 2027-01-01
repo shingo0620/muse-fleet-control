@@ -55,7 +55,8 @@ The host VM has roughly 600 MB of available RAM. Consequences:
 
 Each worker CLI is logged in once by the owner (device-code / OAuth flow)
 and keeps its own login state on the VM. The conductor never sees or
-handles passwords or tokens. `gh` is logged in the same way and shared by
+handles passwords, tokens, or login callback addresses
+([rule 3](../SECURITY.md#credentials)). `gh` is logged in the same way and shared by
 all workers.
 
 > Note on Claude Code: only the genuine official binary with the owner's

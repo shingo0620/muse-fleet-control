@@ -34,7 +34,9 @@ says.
 | Scripted dispatch: script decides the order and starts the worker | [dispatch](dispatch.md) | **Running** | Five real tasks went through it from start to finish on 2027-01-01. Since the claim gate went live that day, it is the only instructed way to dispatch | Required |
 | Claim gate: no worker CLI without the claim token (Muse subagents are only checked before hand-over) | [dispatch](dispatch.md#the-claim-gate) | **Running** | Live since 2027-01-01. First real task, same day: claimed with a token, one worker started; a second dispatch of that task while it ran was refused. Not seen live yet: the panel refusing an update without the token, and the launcher refusing to start. Both passed tests on a copy of the live panel code with a fake worker, with up to four dispatchers at once | Required |
 | Resume by session ID | [panel](panel.md) | **Running** | Many threads with several turns | Required |
-| Stop (SIGINT) | [panel](panel.md) | **Running** | Used on a real turn, 2026-12-28 | Required |
+| Stop (SIGINT) | [panel](panel.md) | **Running** | Used on a real turn, 2026-12-28: the turn settled as interrupted, and the follow-up resumed the same session and remembered it | Required |
+| Ended turns cannot be restarted by the bridge; a saved session ID cannot be overwritten | [dispatch](dispatch.md#turn-states) | **Built, not proven** | In the live panel code. Refused correctly on a copy of it, 2027-01-01; no real refusal on record | Required |
+| Empty answer counts as failed | [dispatch](dispatch.md#when-something-goes-wrong) | **Built, not proven** | Tested with a fake worker, 2027-01-01; no real case on record | Required |
 | Zero-token queue watch: unattended finished tasks | [architecture](architecture.md) | **Running** | Real wake-ups on 2026-12-31 | Required |
 | Zero-token queue watch: missed task, stop request, expired lease | [architecture](architecture.md) | **Built, not proven** | Offline tests only; no real wake-up on record | Required |
 | `paused` mode, honored by both triggers | [lifecycle 2.4](lifecycle.md#24-dispatch-bridge) | **Written only** | The state file has a mode field; neither trigger reads it | Required |
@@ -48,8 +50,36 @@ says.
 | Quota windows | [panel](panel.md) | **Running** | Read from each vendor's own command | Optional |
 | Auto-routing | [panel](panel.md) | **Running** | Decision and reason stored on the task | Optional |
 | Service cards | [panel](panel.md) | **Running** | GitHub and Cloudflare | Optional |
+| Localhost logins completed by the owner, never by the conductor | [lifecycle](lifecycle.md#logins-that-return-to-localhost) | **Written only** | Rule since 2027-01-01. It replaces an earlier design in which the conductor passed the callback on. No login done this way on record | Required |
+| Avatars and status animation | [panel](panel.md#avatars) | **Running** | On every worker card in the daily-use panel | Optional |
+| Reading protection: refresh does not reset the screen | [panel](panel.md#reading-protection) | **Built, not proven** | In the live panel code; no recorded check | Optional |
+| Soft thread cap with a confirmation | [panel](panel.md) | **Built, not proven** | In the live panel code; no confirmation on record | Optional |
+| Continuation hint above the dispatch box | [panel](panel.md) | **Built, not proven** | In the live panel code; its log has no entries | Optional |
+| "Start new with the record" when a session is gone | [panel](panel.md) | **Built, not proven** | In the live panel code; no lost session on record | Optional |
+| Copy-resume-command menu item | [panel](panel.md) | **Built, not proven** | In the live panel code; use is not recorded | Optional |
+| Completion and failure notices | [panel](panel.md) | **Built, not proven** | An instruction to the conductor, not enforced by code; delivery is not recorded | Optional |
+| Context-usage hint | [panel](panel.md) | **Running** | Usage is stored for about half of the threads, and some are over the 80% line. Not available for agy | Optional |
 | Wearable layout | [panel](panel.md) | **Built, not proven** | Preview in the panel; not confirmed on a real device | Optional |
 | Setup guide, start to finish | [lifecycle](lifecycle.md) | **Written only** | Commands were checked against each CLI's help; nobody has recorded a full run on a clean machine | Follow it, and expect gaps |
+
+## Controls behind the approval matrix
+
+What stands behind the
+[approval matrix](../SECURITY.md#what-enforces-the-matrix) in the author's
+deployment, checked on 2027-01-01:
+
+| Control | Author's deployment |
+|---|---|
+| Codex sandbox (`workspace-write`) | **Running**, set on every run |
+| Claude permission check (`--permission-mode auto`) | **Running**, set on every run |
+| agy permission check | **Running**, default settings. It has refused commands in real runs |
+| Separate system user for workers | None |
+| Separate GitHub account or limited token for each worker | None. All workers share the owner's login. It also has the `workflow` scope, which [rule 5](../SECURITY.md#credentials) no longer includes by default |
+| Branch rules on default branches | None on this repo or the home repo |
+
+So every row of the matrix that has to do with GitHub is prompt only today,
+except for a sandboxed Codex without network access. Limited tokens are being
+looked at separately.
 
 ## Where the author's deployment differs from these docs
 
@@ -59,7 +89,15 @@ says.
   fresh start.
 - **Pausing.** Because `paused` is not read by either trigger, the author has
   to turn the triggers off to pause. Build the check from the start.
+- **Finished turns once ran again.** Before the bridge refused it, a second
+  dispatcher re-ran a finished first turn and overwrote its session ID. Atomic
+  claim did not stop it, because the turn had been put back in the queue.
 - **Issues.** Some threads have no issue. Nothing enforces it yet.
+- **Turn changes.** The author's panel does not yet refuse two changes that are
+  not in the [list](dispatch.md#turn-states): the bridge can end a turn that was
+  never claimed, and can put its own running turn back in the queue.
+- **State file.** The author's file also has old fields that nothing in the
+  script uses.
 - **The claim gate is new.** Before it, a second conductor started a read-only
   run of a task already running (2027-01-01), noticed, and stopped it. The
   [claim gate](dispatch.md#the-claim-gate) went live later that day. What it

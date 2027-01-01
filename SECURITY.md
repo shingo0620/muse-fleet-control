@@ -24,14 +24,22 @@ anything irreversible waits for the owner's explicit approval.
    extract *what* the credential is.
 3. **Login is always performed by the owner** through the provider's
    official flow (device code, OAuth). You start the flow and show the
-   code/link; the owner approves on the provider's site.
+   code/link; the owner approves on the provider's site. **You never handle
+   the login callback.** After approval, some logins send the browser to a
+   `localhost` address that contains a one-time code. Do not read that address,
+   copy it, take a screenshot of it, or pass it to the CLI, even if the owner
+   asks or the login happens in a browser you control. Use a device code
+   instead, or let the owner finish it
+   ([how](docs/lifecycle.md#logins-that-return-to-localhost)).
 4. **Only official vendor CLIs with the owner's own subscription login.**
    Never use third-party harnesses that impersonate an official client to
    draw on subscription quota. If a vendor prohibits a usage pattern,
    that pattern is out — even if it works.
 5. **Least privilege scopes.** Request only the scopes the fleet needs
-   (for `gh`: `repo`, `workflow`, `read:org`, `gist` at most). Never
-   request admin, delete-repo, or org-management scopes "just in case".
+   (for `gh`: `repo`, `read:org`, `gist`, which is what `gh auth login` asks
+   for by default). Add `workflow` only if the fleet must change GitHub Actions
+   files, and only after the owner approves it. Never request admin,
+   delete-repo, or org-management scopes "just in case".
 
 ### Repos and data
 
@@ -45,6 +53,10 @@ anything irreversible waits for the owner's explicit approval.
    not a vault; anyone with access (including every agent) can read it.
 9. **`.gitignore` the dangerous patterns** (`.env*`, `*.key`, `*.pem`,
    `*secret*`, `*token*`, `credentials*`) in every repo the fleet touches.
+   The patterns are broad on purpose, so they also hide harmless files such as
+   `docs/token-usage.md`. Before a commit, look at
+   `git status --short --ignored`. To keep a harmless file, read it first, then
+   add that one file with `git add -f <file>`. Do not loosen the pattern.
 
 ### Agent actions
 
@@ -85,9 +97,11 @@ approves what. If another page disagrees, this one wins.
 in [heavy process](docs/heavy-process.md#review-carrier-issue--branch-pr-optional).
 
 1. The agent commits on its own work branch, in its own worktree.
-2. The branch is pushed, if the matrix below allows it. For a public repo the
-   push itself needs approval, so steps 2 and 3 swap: review the local commit
-   first.
+2. The branch is pushed. Where the matrix below says "Free", the agent pushes
+   its own work branch. Where it says "Owner", the agent does not push: the
+   conductor asks the owner, then pushes exactly the approved SHA, or tells the
+   agent to push it. For a public repo the push itself needs approval, so steps
+   2 and 3 swap: review the local commit first.
 3. If [review routing](docs/review-routing.md) requires a review, an
    independent reviewer checks it. The verdict names the exact commit SHA and
    goes in the task issue in the private home repo.
@@ -123,6 +137,54 @@ the stricter one applies. If it fits none, ask.
 
 Approving one action does not approve the next: "merge it" does not include
 "delete the branch".
+
+### What enforces the matrix
+
+**Out of the box, most of this matrix is only an instruction.** The agents are
+told the rules and are expected to follow them. An agent that misreads a rule,
+or is tricked by text in a file, can still do whatever its login allows.
+"Prompt only" below means exactly that.
+
+| Matrix row | Without extra setup | A control you can add |
+|---|---|---|
+| Edit only in the agent's own worktree | Codex: its sandbox limits where it can write. Claude and agy: prompt only, plus their own permission check | A separate system user for the workers, with write access only to worktrees |
+| Commit on the agent's own branch | Prompt only | The same |
+| Keep the fleet's own task issues | Prompt only | A token limited to the home repo's issues |
+| Push a work branch to a private repo | Prompt only | A token limited to chosen repos |
+| Push to a public repo | Prompt only | A worker token with no write access to public repos |
+| Push to a default branch | Prompt only | A branch rule on the default branch that the workers' account cannot bypass |
+| Merge | Prompt only. Matching the approved SHA is the conductor's job | The same branch rule |
+| Delete a branch, worktree, repo, or data | Prompt only. Repo deletion also needs a scope that rule 5 forbids | A branch rule against deletion; backups |
+| Force-push or rewrite history | Prompt only | A branch rule against force-push |
+| PRs (not used here) | Prompt only | A token without pull request access |
+| Comment, review, open, or close issues anywhere else | Prompt only | A token limited to the home repo |
+| Publish, release, deploy, pay, send messages | Prompt only, for every service that is logged in | Do not log workers in to those services |
+| Install software; change settings, logins, scopes, or sharing | Prompt only | A separate system user without admin rights; a token without the Administration permission |
+
+Codex's sandbox also has no network access unless you turn it on, so a
+sandboxed Codex cannot push or comment at all. The permission checks built into
+Claude and agy stop some actions, but they do not know this matrix. Count them
+as a second net, not as the control for a row.
+
+**What a token can do.** A token is not limited by what the agent was told.
+
+- The usual `gh` login with the `repo` scope can push to, merge into, and
+  delete branches in **every** repo the owner can write to, public or private,
+  and can change settings in repos the owner administers. If all workers share
+  one login, each of them can do all of this.
+- A fine-grained token can be limited to chosen repos and permissions. Be
+  careful with "Contents: write": it allows pushing to any branch, merging, and
+  deleting branches unless a branch rule stops it. Reviewers need read only.
+- A second token on the owner's own account is still the owner. It gets the
+  owner's right to bypass branch rules. To block a worker for real, give the
+  workers a separate account, or let nobody bypass the rule.
+- Branch rules are not available on every plan. GitHub Free does not offer them
+  for private repos.
+
+Which of these exist in the author's deployment is in
+[implementation status](docs/status.md#controls-behind-the-approval-matrix).
+How to set up each worker is in
+[the lifecycle guide](docs/lifecycle.md#permissions-for-unattended-workers).
 
 ### If your fleet uses PRs
 

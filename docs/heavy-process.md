@@ -85,9 +85,11 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
 4. **Implementation** — foreman decides how, works in a worktree on a work
    branch. Review carrier is a design choice (see "Review carrier" below):
    this project uses **issue + branch, no PR**. The foreman commits on the
-   work branch; the conductor pushes it (never the default branch; ask the
-   owner first if the repo is public or pushing triggers a deploy — see the
-   [approval matrix](../SECURITY.md#delivery-and-approvals)). Discussion and dissent live in
+   work branch and pushes it if the
+   [approval matrix](../SECURITY.md#delivery-and-approvals) says "Free". If it
+   says "Owner" (the repo is public, or pushing triggers a deploy), the
+   conductor asks the owner and handles the push. Never push the default
+   branch. Discussion and dissent live in
    issue comments — revisions are new comments, never edits over old ones;
    first-round blind reviews are collected by the conductor and posted
    together. Commit references: `Refs #n` in the same repo,
@@ -104,15 +106,17 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
    [review routing](review-routing.md): the original pair re-reviews within
    the scope above and stays heterogeneous; the added reviewer only needs to
    be qualified by its rules and is not limited to that scope; all must pass.
-   Review comments go back to the issue, each citing `file:line@SHA`, and
+   Review comments go back to the task issue, each citing `file:line@SHA`, and
    the verdict states "pass <SHA>". A new commit (head SHA change) voids
    both the pass and any approval; if the base moved, tests re-run. Tests
    are run by the conductor or
    CI, never taken from an agent's self-report.
-   Review findings must be commented back on the original issue (on the PR
-   instead, if your fleet chose PRs) so the author can see them and knows
-   what to change; reporting only to the conductor or owner is not a
-   finished review. Each comment must be actionable: location
+   Review findings must be commented back on the task issue in the private
+   home repo (on the PR instead, if your fleet chose PRs), so the author can
+   see them and knows what to change; reporting only to the conductor or owner
+   is not a finished review. If the work began from an issue somewhere else,
+   such as a public repo, a comment there is an external message and needs the
+   owner. Each comment must be actionable: location
    (`file:line@SHA`), the problem, the suggested fix, and a severity —
    must-fix / should-fix / for-reference. Don't nitpick: a reasonable
    design passes. Judge against the requirement and the agreed design,

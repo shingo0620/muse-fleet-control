@@ -3,6 +3,9 @@
 The control surface is a hosted web app (a Muse Space), designed
 phone-first with a wearable glance preview.
 
+This page is the design. What is really running, and how we know, is only in
+[implementation status](status.md).
+
 ## Fleet status
 
 One fleet view: a card list. (An earlier three-view switcher — single
@@ -91,16 +94,14 @@ and context state, and a completion notice.
   threads run in parallel.
 - Ended turns are history: the dispatch bridge refuses to move a
   done/failed/interrupted/cancelled turn back to queued/running, and
-  refuses to overwrite a thread's recorded session id. A second
-  dispatcher (wake path plus a manual one) once re-ran a finished
-  first turn and overwrote its session id; atomic claim alone does not
-  stop that, because requeueing made the turn claimable again. Nor does it
-  stop an agent that ignores a lost claim, so updates to a running turn
+  refuses to overwrite a thread's recorded session id. Atomic claim alone
+  is not enough here, because a requeued turn can be claimed again. Nor does
+  it stop an agent that ignores a lost claim, so updates to a running turn
   also need the [claim token](dispatch.md#the-claim-gate). Manual
-  requeue stays an explicit owner action, separate from the bridge.
-  Stop is verified end to end: request stop → conductor wakes →
-  SIGINT → turn settles as interrupted → follow-up resumes the same
-  session and remembers.
+  requeue stays an explicit owner action, separate from the bridge. All
+  allowed changes are in [turn states](dispatch.md#turn-states).
+- Stop works like this: request stop → conductor wakes → SIGINT → turn
+  settles as interrupted or cancelled → a follow-up resumes the same session.
 - Context compaction is the CLI's job; the panel only shows context
   usage where the CLI reports it honestly (>80% gets a hint line, never
   a block, never an estimate dressed as a measurement).
@@ -162,8 +163,8 @@ Beyond workers, the panel carries service connection cards (GitHub,
 Cloudflare) with the same pattern: data-driven state written by the
 conductor after verifying the CLI login, unconnected shows a Connect
 button that dispatches the conductor, never a fake "connected".
-CLI OAuth logins whose callback is localhost can be completed from
-the conductor's browser: the owner signs in and approves there, the
-conductor captures the callback URL from the address bar and delivers
-it to the waiting CLI process on the VM. Authorize only the owner's
-personal account, never a company account, into the fleet.
+Connect only starts the login. If a CLI's login returns to a `localhost`
+address, the owner completes it; the conductor never reads or passes on
+that address ([how](lifecycle.md#logins-that-return-to-localhost)).
+Authorize only the owner's personal account, never a company account,
+into the fleet.

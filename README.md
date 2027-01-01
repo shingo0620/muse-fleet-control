@@ -111,6 +111,14 @@ is no installer; your Muse builds it from these documents).
    [docs/heavy-process.md](docs/heavy-process.md) for how the two ends are
    made concrete (requirement card, one-page ruling sheet).
 
+## License
+
+The text in this repository is licensed under
+[Creative Commons Attribution 4.0 International](LICENSE) (CC BY 4.0). You may
+copy, change, and share it, also commercially, if you give credit and say what
+you changed. There is no program code here. Product names and trademarks belong
+to their owners.
+
 ## Disclaimer
 
 This is a personal, experimental project shared as a reference, not a

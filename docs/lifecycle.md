@@ -196,19 +196,36 @@ shows you the link or device code. In the commands below, `codex`, `claude`,
 | Codex | `codex login --device-auth` | `codex login status` | Says you are logged in |
 | Claude | `claude auth login` | `claude auth status --text` | Says you are logged in |
 | agy | `agy login` | `agy login --status` | Exit code 0 |
-| GitHub | `gh auth login --web` | `gh auth status` | Shows your own account; scopes include `repo`. Do not add scopes such as `workflow`, admin, or delete |
+| GitHub | `gh auth login --web` | `gh auth status` | Shows your own account; scopes are `repo`, `read:org`, `gist`. Do not add admin or delete scopes; `workflow` only as [SECURITY.md rule 5](../SECURITY.md#credentials) allows |
 | Cloudflare (optional) | `wrangler login` | `wrangler whoami` | Shows your own account |
 
 Notes:
 
 - Use your **personal** accounts, never a company account.
-- Some logins return to a `localhost` address. See "Service cards" in
-  [panel.md](panel.md) for completing these in the Muse's browser.
+- Some logins return to a `localhost` address. See
+  [below](#logins-that-return-to-localhost). Your Muse must not complete these
+  for you.
 - Some flows ask you to paste a code back **into the terminal**. Type it only
   into that terminal or the provider's page. If the only way offered is to
   send it in chat, stop and ask your Muse for another method.
 - Status output may show your email or account ID. Do not copy it into a
   repo, issue, or public place.
+
+#### Logins that return to localhost
+
+After you approve, some CLIs send your browser to an address such as
+`http://localhost:<port>/...`. That address holds a one-time login code, so
+only you may handle it. Pick the first option that works:
+
+1. **Use a device code**, if the CLI has one. Nothing returns to `localhost`.
+2. **Forward the port.** If you can reach the VM over SSH, run
+   `ssh -L <port>:localhost:<port> <vm>` on your own computer, then open the
+   login link in your own browser. The callback goes straight to the CLI.
+3. **Finish it in the terminal.** If the CLI asks you to paste the code or
+   address, type it into that terminal yourself, not into chat.
+
+If none of these works, leave that service unconnected. Do not ask your Muse to
+read the address bar or to pass the address on.
 
 **Expected:** after each check succeeds, that worker's card changes to
 connected.
@@ -301,7 +318,8 @@ to start a worker. Ask your Muse to build it with these rules:
 3. **State file** `~/fleet/state/dispatch-state.json`: `mode`, either
    `active` or `paused` (you stopped it; **nothing may wake it** until you say
    so). `paused` is a safeguard this guide adds; make sure your
-   build honors it in both triggers.
+   build honors it in both triggers. Its format and the other records are in
+   [records and states](dispatch.md#records-and-states).
 4. **No claim, no worker.** The panel gives a claim token to the one
    dispatcher that wins a turn. The program that starts workers must check
    that token against the panel immediately before starting, and start nothing
@@ -333,8 +351,34 @@ to start a worker. Ask your Muse to build it with these rules:
    report and wait before merging, deleting, publishing, paying, sending, or
    changing settings; never print or commit secrets.
 7. **Stop** sends SIGINT to that turn's process only.
+   **An empty answer is a failure**, even if the CLI reports success. A worker
+   whose command was refused can end normally and say nothing.
 8. **Do not** add flags that skip permission prompts or sandboxing to make a
    task succeed. If a worker is blocked, report it and decide with the owner.
+
+#### Permissions for unattended workers
+
+A headless worker has nobody to ask. When it meets a permission prompt, the
+action is refused, or the run ends.
+
+| Worker | Setting | What it does |
+|---|---|---|
+| Codex | `--sandbox workspace-write`; for a follow-up, `-c sandbox_mode="workspace-write"`, because a resumed session may not keep the first setting | Writes only in the working folder and temporary folders. No network unless you turn it on |
+| Claude | `--permission-mode auto` | Claude's own check decides each action and refuses risky ones. For a narrow task, `--permission-mode dontAsk` with `--allowedTools` allows only what you list |
+| agy | No extra flag | agy's own check decides. A refused command can end the run with an empty answer and a success code, so treat empty as failed. Ask for one command at a time: in our records, every refused command was a chain of several |
+
+Do not use `--dangerously-skip-permissions` (Claude, agy) or
+`--dangerously-bypass-approvals-and-sandbox` (Codex). These settings do not
+replace the [approval matrix](../SECURITY.md#what-enforces-the-matrix).
+
+**When an action is blocked**, nobody can click "allow". Instead:
+
+1. The worker stops and reports the exact action and why it needs it.
+2. You decide. Approve that one action, not a wider permission.
+3. You run it yourself, or the conductor does, exactly as approved. If the
+   worker must do it, the conductor sends a follow-up in the same thread with a
+   permission for that command only (for example Claude's
+   `--allowedTools "Bash(gh issue view *)"`), for that turn only.
 
 #### Preparing a worktree for a code task
 
@@ -405,7 +449,7 @@ Do this for each connected worker. Use a read-only task.
 | Card stays "not connected" after login | Run the check command by full path; have the Muse update the panel from the real result |
 | Task stays queued | Check the state file mode and that the backup check hook is enabled; confirm wake-on-submit is on |
 | Worker hangs with no output | Stop it; make sure the command ends with `< /dev/null` |
-| Worker says it lacks permission | Expected for risky actions. Review what it wants before allowing anything |
+| Worker says it lacks permission, or returns nothing | Expected for risky actions. Follow ["When an action is blocked"](#permissions-for-unattended-workers) |
 | Follow-up does not remember | Wrong or missing session ID, or a different working folder |
 | Same turn runs twice | The [claim gate](dispatch.md#the-claim-gate) or "finished turns stay finished" rule is missing or bypassed. Pause until fixed |
 | The dispatch script will not run | Leave the task queued and fix the script. Do not start the worker by hand |

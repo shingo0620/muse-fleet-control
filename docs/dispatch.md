@@ -104,6 +104,7 @@ queued, or is marked interrupted when its lease ends; it is not lost.
 | Claim call fails, times out, or returns something unclear | If the task is still queued, the script asks for the claim again. If it is already running and there is no token, stop. No worker |
 | Panel cannot be read | No worker |
 | A check says the worker cannot run | No worker; the conductor is told what to fix |
+| Worker ends normally but its answer is empty | Recorded as failed. An empty answer is never a success |
 | Worker fails | Recorded as failed with the error. Never re-run automatically, because it may already have changed files or pushed |
 | Worker takes long | There is no time limit. The lease lasts 30 minutes and is renewed while the worker runs |
 | Stop pressed before launch | Marked cancelled. No worker |
@@ -114,6 +115,88 @@ queued, or is marked interrupted when its lease ends; it is not lost.
 | Worker and its supervisor are killed | Marked interrupted. Not restarted |
 | Only part of the result is written | The script compares every field and asks for the write again. It does not report "finished" until all of them are there |
 | Task requeued and claimed by someone else while the old worker runs | The old worker gets SIGINT and its result is not written over the new run |
+
+## Records and states
+
+Other pages use these terms with the meanings below. "Turn" and "task" mean the
+same record: one message from the owner and the worker's answer to it.
+
+### Claim record
+
+The claim is part of the turn's own record in the panel database. There is no
+separate claim list.
+
+| Field | Meaning | Who writes it |
+|---|---|---|
+| Status | See [turn states](#turn-states) | The panel, when a claim, an update, or the owner changes it |
+| Claim hash | SHA-256 of the claim token. Empty if never claimed | Set by a successful claim; cleared when the turn goes back to the queue |
+| Lease end | Time until which the claim holds | Set by the claim; moved by each renewal; cleared when the turn ends |
+| Stop requested | The owner pressed Stop on a running turn. A queued one is taken back instead | The owner; cleared when the turn ends |
+
+A claim is one conditional database update, so two claims can never both win.
+It answers one of these:
+
+| Answer | Meaning | What the dispatcher does |
+|---|---|---|
+| Claimed, with a token | You own this turn | Go on |
+| Not claimed: `not_queued` | Someone else has it, or it has ended | Stop |
+| Not claimed: `thread_busy` | An earlier turn in the thread is not finished | Stop; try again when it ends |
+| Error, or no clear answer | Unknown | Never assume it worked. See [above](#when-something-goes-wrong) |
+
+### Lease
+
+A lease is a time limit on a claim, so that a turn whose dispatcher died does
+not stay "running" forever.
+
+- **Length:** 30 minutes from the claim.
+- **Renewal:** the dispatcher reports "still running", with its token. The
+  lease then ends 30 minutes from that moment. The script does this when less
+  than 15 minutes are left.
+- **Before launch:** the launcher needs at least 60 seconds left.
+- **Expired** means that the end time has passed while the turn is still
+  running. The panel marks the turn `interrupted` the next time someone lists
+  or claims turns.
+- **Expired does not mean the worker has stopped.** It may still be working.
+  Nothing is started again automatically, and the original claim can still
+  record the real result.
+
+### Turn states
+
+| State | Meaning |
+|---|---|
+| `queued` | Waiting for a dispatcher |
+| `running` | Claimed. The worker is about to start, is working, or has just finished |
+| `done` | Ended; the worker answered and the conductor accepted it |
+| `failed` | Ended; an error, an empty answer, or work that was not accepted |
+| `interrupted` | Ended before finishing, for example by an expired lease or a restart |
+| `cancelled` | Ended because the owner pressed Stop |
+
+Only these changes are allowed. A build should refuse every other one.
+
+| From | To | Who, and how |
+|---|---|---|
+| (new) | `queued` | The owner or the conductor submits a turn |
+| `queued` | `running` | A successful claim; nothing else |
+| `queued` | (deleted) | The owner takes the message back to edit it |
+| `running` | `running` | Lease renewal, with the token |
+| `running` | `done`, `failed`, `interrupted`, `cancelled` | The dispatcher, with the token. After Stop, `interrupted` and `cancelled` need no token |
+| `running` | `interrupted` | The panel, when the lease has expired |
+| Any ended state | Another ended state | A correction, such as the real result arriving after the lease expired. A wrong token is refused |
+| Any state | `queued` or `done` | The owner only, by hand in the panel. Going back to `queued` cancels the old token |
+
+So **an ended turn never runs again by itself.** Only the owner can send it back
+to the queue, and it then needs a new claim.
+
+### Dispatch state files
+
+- **`dispatch-state.json`**, one for the fleet. One required field: `mode`,
+  `active` or `paused`. Only the owner's instruction changes it. Both triggers
+  read it before they wake anyone. If it is missing or cannot be read, treat it
+  as `paused` and tell the owner.
+- **Progress file**, one for each turn, readable only by the fleet's user. It
+  holds the current step, the claim token, the worker, the session ID, and the
+  process ID of the worker, so the script can continue after a crash. The token
+  is removed when the turn ends.
 
 ## Verification plan
 
