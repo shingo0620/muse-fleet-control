@@ -3,11 +3,13 @@
 Rules the conductor enforces on every dispatched task:
 
 - **No automatic irreversible actions.** Spending money, sending external
-  messages, deleting data, merging PRs, deleting branches/repos, and
+  messages, deleting data, merging, deleting branches/repos, and
   changing repo settings require explicit owner confirmation. Such tasks
-  are marked blocked/failed with a note instead of executing.
+  are marked blocked/failed with a note instead of executing. Every action
+  is listed in the [approval matrix](../SECURITY.md#delivery-and-approvals).
 - **Agents work only in their own worktree and branch.** No direct pushes
-  to `main`, no self-merging.
+  to a default branch such as `main` (the matrix has one exception for the
+  home repo), no self-merging.
 - **Secrets never enter any repo** and are never printed in task output
   or handoff comments. Credentials live only in each CLI's own login
   state on the VM.

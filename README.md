@@ -5,10 +5,18 @@ Muse acts as the conductor, dispatching tasks to subscription-backed CLI agents
 (Codex, Claude Code, Antigravity) and its own subagents, with a fleet panel
 for phone/web control.
 
-> Status: working prototype, built and iterated in a single morning session
-> (2026-12-27). This repo documents the design and the decisions behind it.
-> It contains no credentials, no private data, and no runnable secrets —
-> every agent authenticates with its owner's own subscription login.
+> **Status.** Two different things, easy to mix up:
+>
+> - **This repository** is reference documentation only. It contains no
+>   program code and nothing you can install or run.
+> - **The author's private fleet** is a working personal prototype, first
+>   built on 2026-12-27 and in use since. Its code is not published here.
+>
+> Which parts are running, tested, or not built yet is listed in one place:
+> **[docs/status.md](docs/status.md)**.
+>
+> This repo contains no credentials and no private data. Every agent
+> authenticates with its owner's own subscription login.
 
 ## Why
 
@@ -41,8 +49,10 @@ panel that also previews a glanceable wearable layout.
   every 2 minutes (read-only) and wakes the conductor only when a task was
   missed, or when an unattended task finished and nobody took the next step.
   An empty check never starts an agent.
-- **GitHub as the handoff hub** (design phase): task = Issue, handoff =
-  comment, delivery = work branch + issue review (no PR; see docs/heavy-process.md), shared rules in a home repo's `AGENTS.md`.
+- **GitHub as the handoff hub**: task = Issue, handoff = comment,
+  delivery = work branch + issue review, no PR
+  ([delivery and approvals](SECURITY.md#delivery-and-approvals)), shared
+  rules in a home repo's `AGENTS.md`.
 
 ## Building your own? Read this first
 
@@ -57,6 +67,7 @@ is no installer; your Muse builds it from these documents).
 
 ## Docs
 
+- [Implementation status](docs/status.md) — what is running, tested, or not built, and what a new build needs
 - [Lifecycle](docs/lifecycle.md) — install, initialize, update, pause, and uninstall, step by step
 - [Architecture](docs/architecture.md) — components and how a task flows
 - [Design decisions](docs/decisions.md) — what was rejected and why
@@ -74,8 +85,10 @@ is no installer; your Muse builds it from these documents).
 2. **On-demand only** — no resident agent processes; workers wake per task.
 3. **Honest status** — the panel never shows fake numbers; unconnected
    units say so and offer a one-tap "connect" task instead.
-4. **Human merge gate** — agents open PRs; merging, deleting, and settings
-   changes wait for the owner.
+4. **Human merge gate** — agents deliver a work branch and a review in the
+   task issue, not a PR; merging, deleting, and settings changes wait for
+   the owner. The full list is the
+   [approval matrix](SECURITY.md#delivery-and-approvals).
 5. **Minimal text** — labels are one word where possible
    (Codex / muse / Claude / agy).
 6. **Attention budget** — agents decide small reversible things alone;

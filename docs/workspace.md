@@ -1,7 +1,8 @@
-# Shared workspace design (planned)
+# Shared workspace design
 
-Status: design approved in principle, implementation pending. This page
-records the design; the home repo itself is private.
+This page records the design; the home repo itself is private. What is
+already running, and where the author's deployment differs from this page, is
+in [implementation status](status.md).
 
 ## Three layers
 
@@ -38,7 +39,7 @@ so parallel agents physically cannot overwrite each other's files.
 | Assignee | label `agent:codex` / `agent:claude` / `agent:agy` / `agent:muse` |
 | State | label `queued` / `running` / `done` / `failed` / `blocked` |
 | Handoff | Issue comment in a fixed format, posted on delivery/decision/archive — not every turn |
-| Code delivery | Work branch + issue review, no PR (`Refs #n` same repo, `Refs owner/home-repo#n` cross-repo, never `Closes`); owner rules on the ruling sheet, conductor merges the approved SHA |
+| Code delivery | Work branch + issue review, no PR (`Refs #n` same repo, `Refs owner/home-repo#n` cross-repo, never `Closes`); owner approves a SHA, conductor merges that SHA ([delivery and approvals](../SECURITY.md#delivery-and-approvals)) |
 | Non-code delivery | Conclusion comment; issue closes when the thread is archived, reopens on follow-up |
 
 Handoff comment format:

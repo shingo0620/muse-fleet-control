@@ -32,7 +32,9 @@ runtimes before the fleet existed:
 - **Push authorization is per-repo.** The home repo may allow agents to
   push its own `main` (handoffs shouldn't wait on the owner); other repos
   follow their own rules, defaulting to work branches only. Force-push,
-  merging, and branch deletion always need the owner.
+  merging, and branch deletion always need the owner, and so does any push
+  to a public repo. See the
+  [approval matrix](../SECURITY.md#delivery-and-approvals).
 - **Decided rules vs unverified assumptions, kept separate.** A document
   may record hypotheses, but they are labelled unverified with a way to
   test them, and never treated as rules until verified.

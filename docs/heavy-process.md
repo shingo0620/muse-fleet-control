@@ -86,7 +86,8 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
    branch. Review carrier is a design choice (see "Review carrier" below):
    this project uses **issue + branch, no PR**. The foreman commits on the
    work branch; the conductor pushes it (never the default branch; ask the
-   owner first if pushing triggers a deploy). Discussion and dissent live in
+   owner first if the repo is public or pushing triggers a deploy — see the
+   [approval matrix](../SECURITY.md#delivery-and-approvals)). Discussion and dissent live in
    issue comments — revisions are new comments, never edits over old ones;
    first-round blind reviews are collected by the conductor and posted
    together. Commit references: `Refs #n` in the same repo,
@@ -108,8 +109,8 @@ midway upgrades before implementation. Outages get fixed first, reviewed after.
    both the pass and any approval; if the base moved, tests re-run. Tests
    are run by the conductor or
    CI, never taken from an agent's self-report.
-   Review findings must be commented back on the original issue (or the
-   original PR, if the task has one) so the author can see them and knows
+   Review findings must be commented back on the original issue (on the PR
+   instead, if your fleet chose PRs) so the author can see them and knows
    what to change; reporting only to the conductor or owner is not a
    finished review. Each comment must be actionable: location
    (`file:line@SHA`), the problem, the suggested fix, and a severity —
@@ -158,7 +159,9 @@ conductor verifies the SHA before merging. The cost: per-line threads,
 resolved-state, and CI-in-one-place must be maintained by the conductor
 in the issue; skip a step and an unreviewed version could merge — the
 SHA binding is the guard. If your owner does read diffs, a PR is the
-better carrier; keep the same SHA rules either way.
+better carrier for your fleet; keep the same SHA rules either way, and
+follow "If your fleet uses PRs" in
+[SECURITY.md](../SECURITY.md#if-your-fleet-uses-prs).
 
 ## Apply boundary
 
@@ -169,7 +172,8 @@ rule on reversible technical disputes.
 **Always the owner's ruling**: merge, delete, publish, deploy, pay, send
 externally; production/DNS/secrets/permission changes; requirement or scope
 changes; blocking objections that are requirements trade-offs; process
-limits reached or quota insufficient to finish.
+limits reached or quota insufficient to finish. For repo and GitHub actions,
+the [approval matrix](../SECURITY.md#delivery-and-approvals) is the full list.
 
 ## Validate before automating
 

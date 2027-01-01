@@ -54,8 +54,8 @@ reviewer, but does not by itself require the heavy process.
 | Heavy | Both risk and uncertainty signals in [heavy process](heavy-process.md) apply | Use its design discussion and two-reviewer process |
 
 For code, a mechanical change is exempt only when it is reversible and has
-no substantive judgment; otherwise review the diff. Review external-message
-and PR/issue drafts, decision briefs, and architecture or security conclusions.
+no substantive judgment; otherwise review the diff. Review drafts of external
+messages and of issue or PR comments, decision briefs, and architecture or security conclusions.
 Review research when it can affect a choice, cost, or subsequent work. A
 collection-only list is exempt. Ordinary document cleanup is exempt unless it
 will become policy, an external position, or a decision input.

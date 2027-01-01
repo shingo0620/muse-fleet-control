@@ -12,6 +12,20 @@ write down how.
 
 **Read [SECURITY.md](../SECURITY.md) first.** It overrides this page.
 
+**Is it a new build or an existing one?** These steps describe a new build.
+They are not a record of what the author's fleet runs; that is in
+[implementation status](status.md), which also says which parts are required.
+
+| Section | What it does | If you already have a fleet |
+|---|---|---|
+| 1. Install, steps 1–2 | Checks what exists; changes nothing | Start here |
+| 1. Install, steps 3–7 | **Creates** the CLIs and the panel | Skip what you have; use section 3 to change it |
+| 1. Verify the install | Checks only | Run it |
+| 2.1–2.4 | **Creates** logins, quota collector, home repo, and dispatch bridge | Run only the checks; build only what is missing |
+| 2.5 First verification | Checks only, using harmless test tasks (they do create an issue and use some quota) | Run it |
+| 3. Update | **Changes** an existing build, then checks it | Use this |
+| 4. Pause or uninstall | **Stops or removes** an existing build | Use when needed |
+
 - [Before you start](#before-you-start)
 - [1. Install](#1-install)
 - [2. Initialize](#2-initialize)
@@ -346,8 +360,10 @@ layout in [workspace.md](workspace.md).
    branch already exists, stop and check what it holds; do not overwrite it.
 
 Commits in a project repo reference the task as
-`Refs <owner>/<home-repo>#<issue>`, never `Closes`. Pushing follows that
-repo's own rules.
+`Refs <owner>/<home-repo>#<issue>`, never `Closes`. Pushing follows the
+[approval matrix](../SECURITY.md#delivery-and-approvals) and that repo's own
+rules, whichever is stricter. Deliver the branch and a review in the task
+issue, not a PR.
 
 ### 2.5 First verification
 

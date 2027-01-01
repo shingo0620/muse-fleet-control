@@ -43,11 +43,12 @@ follow-up after 10 minutes. Waking on every finished task would cost more than
 the polling it replaced, and a grace period alone still fires whenever the
 owner takes longer than that to reply in a chat.
 
-## Chosen: GitHub as the handoff hub (design phase)
+## Chosen: GitHub as the handoff hub
 
 Rather than building a task ledger, use GitHub primitives: Issue = task,
-labels = assignee + state, comments = handoffs, work branch + issue review = delivery (no PR — see heavy-process.md), and a
-private home repo holding `AGENTS.md` as the single source of shared
+labels = assignee + state, comments = handoffs, work branch + issue review =
+delivery (no PR — see [delivery and approvals](../SECURITY.md#delivery-and-approvals)),
+and a private home repo holding `AGENTS.md` as the single source of shared
 rules (with `CLAUDE.md` bridging via `@AGENTS.md`).
 
 ## Panel design rules learned by iteration
