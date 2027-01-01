@@ -74,12 +74,14 @@ deployment, checked on 2027-01-01:
 | Claude permission check (`--permission-mode auto`) | **Running**, set on every run |
 | agy permission check | **Running**, default settings. It has refused commands in real runs |
 | Separate system user for workers | None |
-| Separate GitHub account or limited token for each worker | None. All workers share the owner's login. It also has the `workflow` scope, which [rule 5](../SECURITY.md#credentials) no longer includes by default |
-| Branch rules on default branches | None on this repo or the home repo |
+| Separate GitHub account or limited token for each worker | None. All workers share the owner's login. On 2027-01-01 it still had the `workflow` scope, which [rule 5](../SECURITY.md#credentials) no longer includes by default; removing it needs the owner in a browser |
+| Branch rules on default branches | This repo: **Running** since 2027-01-01. `main` cannot be force-pushed or deleted, and nobody is on the bypass list. GitHub reports both rules as active; no refusal has been tried. Normal pushes are still allowed. Home repo: none |
 
-So every row of the matrix that has to do with GitHub is prompt only today,
-except for a sandboxed Codex without network access. Limited tokens are being
-looked at separately.
+So almost every row of the matrix that has to do with GitHub is prompt only
+today. The exceptions are a sandboxed Codex without network access, and
+force-pushing or deleting `main` in this repo. Even that rule stops accidents
+more than intent: the shared login is an administrator and could remove it.
+Limited tokens are being looked at separately.
 
 ## Where the author's deployment differs from these docs
 
