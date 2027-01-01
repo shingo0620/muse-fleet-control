@@ -184,6 +184,16 @@ Only these changes are allowed. A build should refuse every other one.
 | Any ended state | Another ended state | A correction, such as the real result arriving after the lease expired. A wrong token is refused |
 | Any state | `queued` or `done` | The owner only, by hand in the panel. Going back to `queued` cancels the old token |
 
+Two changes are easy to miss, and the dispatcher must be refused both, even
+with a valid token:
+
+- **Ending a `queued` turn.** Nobody claimed it, so there is no result to
+  report, and the task would disappear without being done. Only the owner can
+  take it back or mark it done by hand.
+- **Putting a `running` turn back to `queued`.** That cancels the claim while
+  the worker may still be working, and a second worker could start. Only the
+  owner can do it, by hand.
+
 So **an ended turn never runs again by itself.** Only the owner can send it back
 to the queue, and it then needs a new claim.
 

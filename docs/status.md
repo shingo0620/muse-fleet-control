@@ -35,7 +35,7 @@ says.
 | Claim gate: no worker CLI without the claim token (Muse subagents are only checked before hand-over) | [dispatch](dispatch.md#the-claim-gate) | **Running** | Live since 2027-01-01. First real task, same day: claimed with a token, one worker started; a second dispatch of that task while it ran was refused. Not seen live yet: the panel refusing an update without the token, and the launcher refusing to start. Both passed tests on a copy of the live panel code with a fake worker, with up to four dispatchers at once | Required |
 | Resume by session ID | [panel](panel.md) | **Running** | Many threads with several turns | Required |
 | Stop (SIGINT) | [panel](panel.md) | **Running** | Used on a real turn, 2026-12-28: the turn settled as interrupted, and the follow-up resumed the same session and remembered it | Required |
-| Ended turns cannot be restarted by the bridge; a saved session ID cannot be overwritten | [dispatch](dispatch.md#turn-states) | **Built, not proven** | In the live panel code. Refused correctly on a copy of it, 2027-01-01; no real refusal on record | Required |
+| The panel refuses turn changes that are not allowed: restarting an ended turn, ending a turn nobody claimed, putting a running turn back in the queue, overwriting a saved session ID | [dispatch](dispatch.md#turn-states) | **Built, not proven** | In the live panel code. Refused correctly on a copy of it, 2027-01-01; no real refusal on record | Required |
 | Empty answer counts as failed | [dispatch](dispatch.md#when-something-goes-wrong) | **Built, not proven** | Tested with a fake worker, 2027-01-01; no real case on record | Required |
 | Zero-token queue watch: unattended finished tasks | [architecture](architecture.md) | **Running** | Real wake-ups on 2026-12-31 | Required |
 | Zero-token queue watch: missed task, stop request, expired lease | [architecture](architecture.md) | **Built, not proven** | Offline tests only; no real wake-up on record | Required |
@@ -93,9 +93,6 @@ looked at separately.
   dispatcher re-ran a finished first turn and overwrote its session ID. Atomic
   claim did not stop it, because the turn had been put back in the queue.
 - **Issues.** Some threads have no issue. Nothing enforces it yet.
-- **Turn changes.** The author's panel does not yet refuse two changes that are
-  not in the [list](dispatch.md#turn-states): the bridge can end a turn that was
-  never claimed, and can put its own running turn back in the queue.
 - **State file.** The author's file also has old fields that nothing in the
   script uses.
 - **The claim gate is new.** Before it, a second conductor started a read-only
